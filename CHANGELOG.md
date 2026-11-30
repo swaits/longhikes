@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 - The Big South Fork loop now leads with Big South Fork
+
+- The 54.7 mile loop in Big South Fork National River and Recreation Area is now called "Big South Fork: John Muir Trail-Rock Creek-West Entrance", so a reader who knows only the California John Muir Trail is not misled. Its page now says plainly that the John Muir Trail in the Park Service's name for it is Big South Fork's own trail in Tennessee and Kentucky, not California's. The id is unchanged.
+
 ## 2026-11-29 - "No page states a season" is said once
 
 - On three trail pages (the Big South Fork loop, the Buckley Lake to Mowdade Lake Route and Little Heaven – Upper Blue Creek) the note under an estimated season said "No page states a season" twice, once from the site and once from the record's own account of how the season was worked out. The site now says it once.

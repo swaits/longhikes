@@ -1,13 +1,13 @@
 # Long-trail record. Field meanings: docs/schema.md in this repository.
 
 id = "big-south-fork-rock-creek-west-entrance-loop"
-name = "John Muir Trail-Rock Creek-West Entrance (Big South Fork)"
+name = "Big South Fork: John Muir Trail-Rock Creek-West Entrance"
 country = "US"
 regions = ["TN", "KY"]
 length_km = 88
-length_note = "54.7 mi (88 km), as the National Park Service's Big South Fork Popular Overnight Hiking Trails page gives it: \"John Muir Trail-Rock Creek-West Entrance - 54.7 miles\". The park's 2015 route map sheet (titled \"John Litton-John Muir West Entrance Backcountry Route 54.9 Miles\") prints 54.9 mi; it is taken to be the same loop because its length and the places it passes match, though no page says so and the park also lists a separate 26.9-mile \"John Litton-John Muir Trail-Laurel Fork Creek-West Entrance\". The park's current figure is used. The loop is closed and has no stem walked out and back, so no stretch is counted twice. This is not the California John Muir Trail (the john-muir record)."
+length_note = "54.7 mi (88 km), as the National Park Service's Big South Fork Popular Overnight Hiking Trails page gives it: \"John Muir Trail-Rock Creek-West Entrance - 54.7 miles\". The park's 2015 route map sheet (titled \"John Litton-John Muir West Entrance Backcountry Route 54.9 Miles\") prints 54.9 mi; it is taken to be the same loop because its length and the places it passes match, though no page says so and the park also lists a separate 26.9-mile \"John Litton-John Muir Trail-Laurel Fork Creek-West Entrance\". The park's current figure is used. The loop is closed and has no stem walked out and back, so no stretch is counted twice. The park's name for the loop is \"John Muir Trail-Rock Creek-West Entrance\"; the John Muir Trail in it is Big South Fork's own trail in Tennessee and Kentucky, not the John Muir Trail in California (the john-muir record), which is a different trail."
 tier = "regional"
-designation = "National Park Service, Big South Fork National River and Recreation Area: a backcountry hiking route it publishes by name, as one of its longer hiking trails for permitted backcountry camping"
+designation = "National Park Service, Big South Fork National River and Recreation Area: a backcountry hiking route it publishes under the name \"John Muir Trail-Rock Creek-West Entrance\" (the John Muir Trail in it is the park's own, not California's), as one of its longer hiking trails for permitted backcountry camping"
 wave = 1
 places_checked = "2026-11-29"
 
@@ -46,7 +46,7 @@ verified = false
 note = "No line to measure."
 
 [hike]
-summary = "The John Muir Trail-Rock Creek-West Entrance is a 54.7 mile loop in Big South Fork National River and Recreation Area, in Tennessee and Kentucky, that the Park Service lists among its longer hiking trails for permitted backcountry camping. The park's route map draws it as one closed loop that passes Bandy Creek, the West Entrance, Sawmill, Middle Creek, Crystal Falls in Pickett State Forest and Park, the Rock Creek Loop, John Muir Overlook, Maude's Crack, Station Camp Crossing and Angel Falls Overlook. Parts of it are the John Muir Trail, and some of that is blazed as Sheltowee Trace as well, which is listed here as its own trail. No Park Service page names a start for the loop; Bandy Creek is this record's own reading, because the route passes the Bandy Creek trailheads and visitor centre."
+summary = "This is not the John Muir Trail of California: the John Muir Trail in this loop's name is Big South Fork's own trail, in Tennessee and Kentucky, and it is a different trail from the California one, which is listed here as its own trail. The Park Service names the loop \"John Muir Trail-Rock Creek-West Entrance\"; it is a 54.7 mile loop in Big South Fork National River and Recreation Area, in Tennessee and Kentucky, that the Park Service lists among its longer hiking trails for permitted backcountry camping. The park's route map draws it as one closed loop that passes Bandy Creek, the West Entrance, Sawmill, Middle Creek, Crystal Falls in Pickett State Forest and Park, the Rock Creek Loop, John Muir Overlook, Maude's Crack, Station Camp Crossing and Angel Falls Overlook. Parts of it follow Big South Fork's John Muir Trail, and some of that is blazed as Sheltowee Trace as well, which is listed here as its own trail. No Park Service page names a start for the loop; Bandy Creek is this record's own reading, because the route passes the Bandy Creek trailheads and visitor centre."
 official_url = "https://www.nps.gov/biso/planyourvisit/popular-overnight-hiking-trails.htm"
 start = "Bandy Creek, Big South Fork National River and Recreation Area, Tennessee"
 start_lonlat = [-84.697, 36.488]
@@ -58,7 +58,7 @@ season_method = "No page states a season. The loop is on the Cumberland Plateau 
 terrain = ["forest"]
 travel = "trail"
 permit = "The Park Service requires a backcountry camping permit, from a visitor center or online, valid for a single camping trip of no more than 14 days at one site."
-caution = "The Park Service says that backcountry camping permits are required and that a permit starting or ending in Pickett CCC Memorial State Park also needs a free Tennessee State Park Backpacking/Parking Permit. Its Mountain Bike Riding page lists the John Muir Trail from Rock Creek Loop to John Muir Overlook, the Sheltowee Trace from the Rock Creek Loop intersection to the park boundary and the Rock Creek Loop Trail north from the Hattie Blevins Cemetery trailhead among the trails where bicycles are allowed, so hikers may share the north side of this loop with riders. Its Horseback Riding page says that \"Horseback riding is only permitted on designated horse trails and multi-use trails\", lists the \"No Business Loop Trail\" as combining the \"No Business Trail\" and the \"John Muir Trail\" among its other trails, and names Station Camp Crossing and Bandy Creek as equestrian trailheads, so riders may share parts of this loop too."
+caution = "The Park Service says that backcountry camping permits are required and that a permit starting or ending in Pickett CCC Memorial State Park also needs a free Tennessee State Park Backpacking/Parking Permit. Its Mountain Bike Riding page lists Big South Fork's John Muir Trail from Rock Creek Loop to John Muir Overlook, the Sheltowee Trace from the Rock Creek Loop intersection to the park boundary and the Rock Creek Loop Trail north from the Hattie Blevins Cemetery trailhead among the trails where bicycles are allowed, so hikers may share the north side of this loop with riders. Its Horseback Riding page says that \"Horseback riding is only permitted on designated horse trails and multi-use trails\", lists the \"No Business Loop Trail\" as combining the \"No Business Trail\" and the \"John Muir Trail\" among its other trails, and names Station Camp Crossing and Bandy Creek as equestrian trailheads, so riders may share parts of this loop too."
 checked = "2026-11-29"
 
 [[hike.source]]
@@ -75,6 +75,11 @@ facts = ["summary", "shape", "travel", "terrain"]
 url = "https://www.nps.gov/biso/planyourvisit/upload/DRAFT-Big-South-Fork-350.pdf"
 publisher = "National Park Service, Big South Fork National River and Recreation Area (the Big South Fork 350 trail list)"
 facts = ["summary", "travel"]
+
+[[hike.source]]
+url = "https://www.nps.gov/biso/learn/news/big-south-forks-john-muir-trail-extension-now-open.htm"
+publisher = "National Park Service, Big South Fork National River and Recreation Area (news release of November 12, 2014, archived on the park's site)"
+facts = ["summary"]
 
 [[hike.source]]
 url = "https://www.nps.gov/biso/planyourvisit/mountainbikeriding.htm"
@@ -144,4 +149,13 @@ fields = ["hike.caution", "length_note", "source.line_absent_reason"]
 basis = "The Horseback Riding page says: \"Horseback riding is only permitted on designated horse trails and multi-use trails\". The 2015 sheet and the listing page name no start for the loop."
 basis_url = "https://www.nps.gov/biso/planyourvisit/horsebackriding.htm"
 asked_by = "the owner of the dataset"
+outcome = "applied"
+
+[[history]]
+date = "2026-11-29"
+change = "The name now leads with the place, \"Big South Fork: John Muir Trail-Rock Creek-West Entrance\", so that a reader who knows only the California John Muir Trail is not misled; the park's own words follow the place. The summary, the length note, the designation and the caution now say the John Muir Trail in the name is Big South Fork's own trail in Tennessee and Kentucky, not the California trail. No Park Service page was found that says why the park's trail is called John Muir Trail, so the record says nothing about that."
+fields = ["name", "length_note", "designation", "hike.summary", "hike.caution"]
+basis = "The park's news release says: \"A new 2.3 mile section of the John Muir Trail in the Big South Fork National River and Recreation Area, from Devils Den to Honey Creek Loop, was completed\"; its Popular Overnight Hiking Trails page lists \"John Muir Trail-Rock Creek-West Entrance - 54.7 miles\"."
+basis_url = "https://www.nps.gov/biso/learn/news/big-south-forks-john-muir-trail-extension-now-open.htm"
+asked_by = "a hiker"
 outcome = "applied"

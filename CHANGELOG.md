@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 - John Muir Trail-Rock Creek-West Entrance (Big South Fork) corrected after a second reading
+
+- The record no longer credits the 2015 map sheet with the start: no Park Service page names one, so Bandy Creek is stated as the record's own reading. The note on why no line is included now says what the Park Service publishes, the caution adds what its Horseback Riding page says about horses on legs of the loop, and the link between the 2015 sheet and the current listing is said to rest on length and the places passed.
+
 ## 2026-11-29 - John Muir Trail-Rock Creek-West Entrance (Big South Fork) listed, and removed from the left-out list
 
 - The 54.7 mile loop in Big South Fork National River and Recreation Area, in Tennessee and Kentucky, that the National Park Service publishes as "John Muir Trail-Rock Creek-West Entrance" is new, under the id big-south-fork-rock-creek-west-entrance-loop so it is not confused with the California John Muir Trail. The park lists it among its longer hiking trails for permitted backcountry camping, and its route map for it draws one closed loop through Bandy Creek, the West Entrance, Crystal Falls in Pickett State Forest and Park, the Rock Creek Loop, John Muir Overlook, Maude's Crack, Station Camp Crossing and Angel Falls Overlook. Parts of it lie on the John Muir Trail and on the Sheltowee Trace, which is listed on its own.

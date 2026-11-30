@@ -356,6 +356,9 @@ name = "Glacier National Park"
 # unit goes in when a trail is placed in it by hand. Each is measured against every track too.
 # The unit's own name from the boundary service is kept, except where noted.
 [[park]]
+source_id = "BISO"
+
+[[park]]
 source_id = "BLRI"
 
 [[park]]
@@ -370,9 +373,6 @@ source_id = "FOBO"
 source_id = "GAAR"
 slug = "gates-of-the-arctic-national-park-and-preserve"
 name = "Gates of the Arctic National Park and Preserve"
-
-[[park]]
-source_id = "BISO"
 
 [[park]]
 source_id = "GLCA"

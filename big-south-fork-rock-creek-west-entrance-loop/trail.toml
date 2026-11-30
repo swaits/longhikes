@@ -5,7 +5,7 @@ name = "John Muir Trail-Rock Creek-West Entrance (Big South Fork)"
 country = "US"
 regions = ["TN", "KY"]
 length_km = 88
-length_note = "54.7 mi (88 km), as the National Park Service's Big South Fork Popular Overnight Hiking Trails page gives it: \"John Muir Trail-Rock Creek-West Entrance - 54.7 miles\". The park's 2015 route map sheet for the same loop (titled \"John Litton-John Muir West Entrance Backcountry Route 54.9 Miles\") prints 54.9 mi; the park's current figure is used. The loop is closed and has no stem walked out and back, so no stretch is counted twice. This is not the California John Muir Trail (the john-muir record)."
+length_note = "54.7 mi (88 km), as the National Park Service's Big South Fork Popular Overnight Hiking Trails page gives it: \"John Muir Trail-Rock Creek-West Entrance - 54.7 miles\". The park's 2015 route map sheet (titled \"John Litton-John Muir West Entrance Backcountry Route 54.9 Miles\") prints 54.9 mi; it is taken to be the same loop because its length and the places it passes match, though no page says so and the park also lists a separate 26.9-mile \"John Litton-John Muir Trail-Laurel Fork Creek-West Entrance\". The park's current figure is used. The loop is closed and has no stem walked out and back, so no stretch is counted twice. This is not the California John Muir Trail (the john-muir record)."
 tier = "regional"
 designation = "National Park Service, Big South Fork National River and Recreation Area: a backcountry hiking route it publishes by name, as one of its longer hiking trails for permitted backcountry camping"
 wave = 1
@@ -27,7 +27,7 @@ source_checked = "2026-11-29"
 redistributable = true
 line_source = "none (no line included)"
 line_file = ""
-line_absent_reason = "No track is included. The Park Service shows the loop as a route drawn on a map sheet (now only through its interactive maps) and does not publish it as one downloadable line. Its public trails layer carries the legs as separately named pieces, and joining them into this loop without ambiguity was not done. The page shows only its start."
+line_absent_reason = "No track is included. The Park Service publishes the loop as a drawn route on a 2015 map sheet that it no longer serves, and its current pages give only the name and length. Its public trails layer holds the legs as separately named pieces, and joining them into this loop without ambiguity was not done. No page names a start for it."
 
 [osm]
 relation = 0
@@ -46,7 +46,7 @@ verified = false
 note = "No line to measure."
 
 [hike]
-summary = "The John Muir Trail-Rock Creek-West Entrance is a 54.7 mile loop in Big South Fork National River and Recreation Area, in Tennessee and Kentucky, that the Park Service lists among its longer hiking trails for permitted backcountry camping. The park's route map draws it as one closed loop that passes Bandy Creek, the West Entrance, Sawmill, Middle Creek, Crystal Falls in Pickett State Forest and Park, the Rock Creek Loop, John Muir Overlook, Maude's Crack, Station Camp Crossing and Angel Falls Overlook. Parts of it are the John Muir Trail, and some of that is blazed as Sheltowee Trace as well, which is listed here as its own trail."
+summary = "The John Muir Trail-Rock Creek-West Entrance is a 54.7 mile loop in Big South Fork National River and Recreation Area, in Tennessee and Kentucky, that the Park Service lists among its longer hiking trails for permitted backcountry camping. The park's route map draws it as one closed loop that passes Bandy Creek, the West Entrance, Sawmill, Middle Creek, Crystal Falls in Pickett State Forest and Park, the Rock Creek Loop, John Muir Overlook, Maude's Crack, Station Camp Crossing and Angel Falls Overlook. Parts of it are the John Muir Trail, and some of that is blazed as Sheltowee Trace as well, which is listed here as its own trail. No Park Service page names a start for the loop; Bandy Creek is this record's own reading, because the route passes the Bandy Creek trailheads and visitor centre."
 official_url = "https://www.nps.gov/biso/planyourvisit/popular-overnight-hiking-trails.htm"
 start = "Bandy Creek, Big South Fork National River and Recreation Area, Tennessee"
 start_lonlat = [-84.697, 36.488]
@@ -58,7 +58,7 @@ season_method = "No page states a season. The loop is on the Cumberland Plateau 
 terrain = ["forest"]
 travel = "trail"
 permit = "The Park Service requires a backcountry camping permit, from a visitor center or online, valid for a single camping trip of no more than 14 days at one site."
-caution = "The Park Service says that backcountry camping permits are required and that a permit starting or ending in Pickett CCC Memorial State Park also needs a free Tennessee State Park Backpacking/Parking Permit. Its Mountain Bike Riding page lists the John Muir Trail from Rock Creek Loop to John Muir Overlook, the Sheltowee Trace from the Rock Creek Loop intersection to the park boundary and the Rock Creek Loop Trail north from the Hattie Blevins Cemetery trailhead among the trails where bicycles are allowed, so hikers may share the north side of this loop with riders."
+caution = "The Park Service says that backcountry camping permits are required and that a permit starting or ending in Pickett CCC Memorial State Park also needs a free Tennessee State Park Backpacking/Parking Permit. Its Mountain Bike Riding page lists the John Muir Trail from Rock Creek Loop to John Muir Overlook, the Sheltowee Trace from the Rock Creek Loop intersection to the park boundary and the Rock Creek Loop Trail north from the Hattie Blevins Cemetery trailhead among the trails where bicycles are allowed, so hikers may share the north side of this loop with riders. Its Horseback Riding page says that \"Horseback riding is only permitted on designated horse trails and multi-use trails\", lists the \"No Business Loop Trail\" as combining the \"No Business Trail\" and the \"John Muir Trail\" among its other trails, and names Station Camp Crossing and Bandy Creek as equestrian trailheads, so riders may share parts of this loop too."
 checked = "2026-11-29"
 
 [[hike.source]]
@@ -69,7 +69,7 @@ facts = ["official_url", "summary", "permit"]
 [[hike.source]]
 url = "https://web.archive.org/web/20170415203834/https://www.nps.gov/biso/planyourvisit/upload/Hike-7-John-Litton_JMT_West-Entrance_-Backcountry-Route_1_10_15.pdf"
 publisher = "National Park Service, Big South Fork National River and Recreation Area (the park's 2015 route map sheet for this loop, read from an Internet Archive copy because the park's own copy of the file is no longer served)"
-facts = ["summary", "start", "shape", "travel", "terrain"]
+facts = ["summary", "shape", "travel", "terrain"]
 
 [[hike.source]]
 url = "https://www.nps.gov/biso/planyourvisit/upload/DRAFT-Big-South-Fork-350.pdf"
@@ -82,14 +82,19 @@ publisher = "National Park Service, Big South Fork National River and Recreation
 facts = ["caution"]
 
 [[hike.source]]
+url = "https://www.nps.gov/biso/planyourvisit/horsebackriding.htm"
+publisher = "National Park Service, Big South Fork National River and Recreation Area"
+facts = ["caution"]
+
+[[hike.source]]
 url = "https://www.nps.gov/biso/planyourvisit/backcountry-hiking-and-camping.htm"
 publisher = "National Park Service, Big South Fork National River and Recreation Area"
 facts = ["permit", "caution"]
 
 [[hike.source]]
 url = "https://mapservices.nps.gov/arcgis/rest/services/NationalDatasets/NPS_Public_POIs_Geographic/FeatureServer/0"
-publisher = "National Park Service (Public Points of Interest layer, public domain; the Bandy Creek Visitor Center point)"
-facts = ["start_lonlat"]
+publisher = "National Park Service (Public Points of Interest layer, which states no licence; the dataset treats Park Service data as public domain, see SOURCES.md; the Bandy Creek Visitor Center point, the position of the record's own reading of the start)"
+facts = ["start", "start_lonlat"]
 
 [[hike.source]]
 url = "https://www.chelsa-climate.org/datasets/chelsa_climatologies"
@@ -130,4 +135,13 @@ fields = ["place"]
 basis = "The page says: \"The park has a variety longer hiking trails that provide opportunities for permitted backcountry camping.\""
 basis_url = "https://www.nps.gov/biso/planyourvisit/popular-overnight-hiking-trails.htm"
 asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-11-29"
+change = "Corrected after a second reading: the reason no line is included now says what the Park Service publishes; the Park Service's horse rules for legs of the loop were added to the caution; the link between the 2015 sheet and the current listing is stated as resting on length and places passed."
+fields = ["hike.caution", "length_note", "source.line_absent_reason"]
+basis = "The Horseback Riding page says: \"Horseback riding is only permitted on designated horse trails and multi-use trails\". The 2015 sheet and the listing page name no start for the loop."
+basis_url = "https://www.nps.gov/biso/planyourvisit/horsebackriding.htm"
+asked_by = "the owner of the dataset"
 outcome = "applied"

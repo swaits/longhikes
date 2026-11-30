@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 - "No page states a season" is said once
+
+- On three trail pages (the Big South Fork loop, the Buckley Lake to Mowdade Lake Route and Little Heaven – Upper Blue Creek) the note under an estimated season said "No page states a season" twice, once from the site and once from the record's own account of how the season was worked out. The site now says it once.
+
 ## 2026-11-29 - John Muir Trail-Rock Creek-West Entrance (Big South Fork) corrected after a second reading
 
 - The record no longer credits the 2015 map sheet with the start: no Park Service page names one, so Bandy Creek is stated as the record's own reading. The note on why no line is included now says what the Park Service publishes, the caution adds what its Horseback Riding page says about horses on legs of the loop, and the link between the 2015 sheet and the current listing is said to rest on length and the places passed.

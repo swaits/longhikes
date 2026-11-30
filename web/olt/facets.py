@@ -266,6 +266,9 @@ def season_note(rec):
     if not season_estimated(rec):
         return ""
     reason = season_reason(rec)
+    said = "No page states a season."
+    if reason.startswith(said):  # a record's own method may open with it; the lead says it once
+        reason = reason[len(said):].strip()
     if season_pages_differ(rec):
         lead = "No one page states this season."
     elif "estimated from the climate" in reason:

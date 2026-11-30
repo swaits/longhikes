@@ -71,6 +71,17 @@ source_version = "2026-11-20"
 box = [-103.78, 28.97, -102.84, 29.69]
 
 [[place]]
+slug = "big-south-fork-national-river-and-recreation-area"
+kind = "park"
+name = "Big South Fork National River and Recreation Area"
+label = "National river and recreation area"
+where = ["KY", "TN"]
+source = "nps"
+source_id = "BISO"
+source_version = "2026-11-20"
+box = [-84.85, 36.32, -84.5, 36.8]
+
+[[place]]
 slug = "black-canyon-of-the-gunnison-national-park"
 kind = "park"
 name = "Black Canyon of the Gunnison National Park"

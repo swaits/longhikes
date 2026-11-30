@@ -121,6 +121,7 @@ Page: https://www.earthenv.org/mountains and https://doi.org/10.48601/earthenv-t
 | benton-mackaye | Benton MacKaye Trail Association (publishes the trail); the only other track, a Blue Ridge Forever ArcGIS item (2017), is restricted | [source page](https://www.openstreetmap.org/relation/1675439) | ODbL-1.0 | track |
 | big-bend-100 | Ky Harkey and Anna Claire Eddington (the route's authors) | [source page](https://tpwmagazine.com/adventure-recreation/the-big-bend-100-a-hike-across-two-west-texas-parks/) | none-stated | record only |
 | big-seki-loop | Amy and James (Doing Miles) (publishes the route) | [source page](https://www.openstreetmap.org/relation/11628437) | ODbL-1.0 | track |
+| big-south-fork-rock-creek-west-entrance-loop | National Park Service, Big South Fork National River and Recreation Area (publishes the trail) | [source page](https://www.nps.gov/biso/planyourvisit/popular-overnight-hiking-trails.htm) | none-stated | record only |
 | bigfoot-trail | Bigfoot Trail Alliance (publishes the route) | [source page](https://www.bigfoottrail.org/route/guidebook/) | none-stated | record only |
 | bitterroots-80-mile-route | Wilderness Mindset (publishes the route) | [source page](https://wildernessmindset.com/product/bitterroots-80-mile-route-map-pack/) | none-stated | record only |
 | black-canyon | Bureau of Land Management (Ground Transportation Linear Features) | [source page](https://gis.blm.gov/arcgis/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer/7) | us-gov-public-domain | track |

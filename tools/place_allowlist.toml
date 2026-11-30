@@ -372,6 +372,9 @@ slug = "gates-of-the-arctic-national-park-and-preserve"
 name = "Gates of the Arctic National Park and Preserve"
 
 [[park]]
+source_id = "BISO"
+
+[[park]]
 source_id = "GLCA"
 
 [[park]]

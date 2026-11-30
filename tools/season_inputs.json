@@ -72,6 +72,17 @@
   ],
   "points": "a8467e9a59501dd8"
  },
+ "big-south-fork-rock-creek-west-entrance-loop": {
+  "digest": "2fb2169c66d4168a",
+  "machine": [
+   3,
+   4,
+   5,
+   10,
+   11
+  ],
+  "points": "c79690d9cc82cec6"
+ },
  "boundary-trail-mount-st-helens": {
   "digest": "01312d045fd17c20",
   "machine": [

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29 - John Muir Trail-Rock Creek-West Entrance (Big South Fork) listed, and removed from the left-out list
+
+- The 54.7 mile loop in Big South Fork National River and Recreation Area, in Tennessee and Kentucky, that the National Park Service publishes as "John Muir Trail-Rock Creek-West Entrance" is new, under the id big-south-fork-rock-creek-west-entrance-loop so it is not confused with the California John Muir Trail. The park lists it among its longer hiking trails for permitted backcountry camping, and its route map for it draws one closed loop through Bandy Creek, the West Entrance, Crystal Falls in Pickett State Forest and Park, the Rock Creek Loop, John Muir Overlook, Maude's Crack, Station Camp Crossing and Angel Falls Overlook. Parts of it lie on the John Muir Trail and on the Sheltowee Trace, which is listed on its own.
+- It was left out on 2026-11-23 because no page then read described it as one continuous walk, only its name and length. The park's route map shows it is one closed loop, so its entry has left `left-out.toml`. The park's own copy of that map sheet is no longer served, so the record says it was read from an Internet Archive copy; the park's current pages give the name, the 54.7 mile length and the trail list.
+- No track is included, and the record gives the start at Bandy Creek. The season is estimated from climate, with low confidence. The map sheet prints 54.9 miles; the record uses the park's current figure.
+
 ## 2026-11-25 - Two Sierra candidates left out
 
 - A seven-day trip from the Taboose Pass Trailhead over Cartridge Pass, Dumbbell Pass and Mather Pass is on the left-out list: it is one hiker's video series with no route name and no published length, and the loop with nothing counted twice is about 36 to 39 miles.

@@ -10,7 +10,7 @@ The counts at this release:
 
 <!-- BEGIN COUNTS -->
 
-238 trails, 125 with a track and 113 with no track included. Of these, 82 are routes: 2 with a track and 80 without.
+239 trails, 125 with a track and 114 with no track included. Of these, 82 are routes: 2 with a track and 80 without.
 
 <!-- END COUNTS -->
 
@@ -58,6 +58,7 @@ A trail may be listed with no track included, when no track for it may be shared
 | bay-circuit | Bay Circuit Trail | US | MA | 370 | yes | ODbL-1.0 |
 | bayou-state-trail | Bayou State Trail | US | LA | 772 | no | none-stated |
 | benton-mackaye | Benton MacKaye Trail | US | GA, TN, NC | 463 | yes | ODbL-1.0 |
+| big-south-fork-rock-creek-west-entrance-loop | John Muir Trail-Rock Creek-West Entrance (Big South Fork) | US | TN, KY | 88 | no | none-stated |
 | black-canyon | Black Canyon National Recreation Trail | US | AZ | 129 | yes | us-gov-public-domain |
 | border-route | Border Route Trail | US | MN | 105 | yes | ODbL-1.0 |
 | boreal-trail | Boreal Trail | CA | SK | 135 | no | none-stated |

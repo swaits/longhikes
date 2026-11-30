@@ -418,19 +418,6 @@ decided = "2026-11-23"
 was_listed = false
 
 [[trail]]
-id = "john-muir-trail-rock-creek-west-entrance"
-name = "John Muir Trail-Rock Creek-West Entrance"
-country = "US"
-regions = ["TN", "KY"]
-length_mi = 54.7
-length_km = 88
-reason = "not-published-as-route"
-note = "The Big South Fork National River and Recreation Area lists this only by name and as 54.7 miles, under maps of its popular overnight trails, with no start, end or description of it as one walk. Its name strings together trail and place names."
-source_url = "https://www.nps.gov/biso/planyourvisit/popular-overnight-hiking-trails.htm"
-decided = "2026-11-23"
-was_listed = false
-
-[[trail]]
 id = "katy-trail"
 name = "Katy Trail"
 country = "US"

@@ -117,12 +117,6 @@ source = "https://thingstolucat.com/brooks-range-traverse/"
 
 [[place]]
 kind = "wilderness"
-slug = "gates-of-the-arctic-wilderness"
-basis = "stated"
-source = "https://thingstolucat.com/gates-of-the-arctic-traverse/"
-
-[[place]]
-kind = "wilderness"
 slug = "mollie-beattie-wilderness"
 basis = "stated"
 source = "https://thingstolucat.com/arctic-refuge-traverse/"
@@ -176,5 +170,14 @@ change = "A season was estimated: June to September."
 fields = ["hike.season", "hike.months", "hike.season_basis", "hike.season_method"]
 basis = "No page states a season. It was set by judgement from the climate at the trail's elevation and from similar trails."
 basis_url = "https://www.chelsa-climate.org/datasets/chelsa_climatologies"
+asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-03"
+change = "The trail was taken out of Gates of the Arctic Wilderness, a twin of Gates of the Arctic National Park and Preserve: it holds exactly the park's trails and shares its name, so the park is listed alone."
+fields = ["place"]
+basis = "The monthly place check found Gates of the Arctic Wilderness a twin of Gates of the Arctic National Park and Preserve: the same trails and the same name. The place tool lists the park only."
+basis_url = "https://thingstolucat.com/gates-of-the-arctic-traverse/"
 asked_by = "the dataset's own check"
 outcome = "applied"

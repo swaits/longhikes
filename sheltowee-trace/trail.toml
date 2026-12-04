@@ -10,7 +10,7 @@ length_note = "343 mi, the association's official distance in 2025: 'In 2025 the
 tier = "regional"
 designation = "National Recreation Trail, Daniel Boone National Forest"
 wave = 1
-places_checked = "2026-11-20"
+places_checked = "2026-12-03"
 places_track = "b7efbe6a1852ed33"
 
 [source]
@@ -92,6 +92,12 @@ publisher = "LongTrailsWiki"
 url = "https://www.longtrailswiki.net/wiki/Sheltowee_Trace"
 
 [[place]]
+kind = "park"
+slug = "big-south-fork-national-river-and-recreation-area"
+basis = "track"
+km = 18.5
+
+[[place]]
 kind = "wilderness"
 slug = "clifty-wilderness"
 basis = "track"
@@ -150,5 +156,14 @@ change = "The trail was placed in Clifty Wilderness."
 fields = ["place"]
 basis = "Measured from the trail's main track against the Wilderness Connect, University of Montana (wilderness.net) outlines (wilderness-connect, 2026-11-20) by tools/place_trails.py."
 basis_url = "https://wilderness.net/visit-wilderness/gis-gps.php"
+asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-03"
+change = "The trail was placed in Big South Fork National River and Recreation Area."
+fields = ["place"]
+basis = "Measured from the trail's main track against the National Park Service, Land Resources Division outlines (nps, 2026-12-03), the Wilderness Connect, University of Montana (wilderness.net) outlines (wilderness-connect, 2026-12-03) by tools/place_trails.py."
+basis_url = "https://irma.nps.gov/DataStore/Reference/Profile/2224545"
 asked_by = "the dataset's own check"
 outcome = "applied"

@@ -11,7 +11,7 @@ length_note = "about 1,175 mi planned"
 tier = "regional"
 designation = "North Carolina State Trail; Friends of the Mountains-to-Sea Trail"
 wave = 1
-places_checked = "2026-11-20"
+places_checked = "2026-12-03"
 places_track = "7998ce6018fc36b9"
 
 [source]
@@ -102,6 +102,12 @@ basis = "track"
 km = 45.5
 
 [[place]]
+kind = "range"
+slug = "blue-ridge-mountains"
+basis = "track"
+km = 540.8
+
+[[place]]
 kind = "wilderness"
 slug = "linville-gorge-wilderness"
 basis = "track"
@@ -164,6 +170,15 @@ date = "2026-11-20"
 change = "The trail was placed in Blue Ridge Parkway."
 fields = ["place"]
 basis = "Measured from the trail's main track against the GMBA Mountain Inventory v2 (Snethlage et al. 2022), via EarthEnv outlines (gmba-v2, 2026-11-20), the National Park Service, Land Resources Division outlines (nps, 2026-11-20), the Wilderness Connect, University of Montana (wilderness.net) outlines (wilderness-connect, 2026-11-20) by tools/place_trails.py."
+basis_url = "https://www.earthenv.org/mountains"
+asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-03"
+change = "The trail was placed in Blue Ridge Mountains."
+fields = ["place"]
+basis = "Measured from the trail's main track against the GMBA Mountain Inventory v2 (Snethlage et al. 2022), via EarthEnv outlines (gmba-v2, 2026-12-03), the National Park Service, Land Resources Division outlines (nps, 2026-12-03), the Wilderness Connect, University of Montana (wilderness.net) outlines (wilderness-connect, 2026-12-03) by tools/place_trails.py."
 basis_url = "https://www.earthenv.org/mountains"
 asked_by = "the dataset's own check"
 outcome = "applied"

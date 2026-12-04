@@ -11,7 +11,7 @@ length_note = "288 mi"
 tier = "regional"
 designation = "Benton MacKaye Trail Association"
 wave = 1
-places_checked = "2026-11-20"
+places_checked = "2026-12-03"
 places_track = "ae87475de83cda4f"
 
 [source]
@@ -97,6 +97,12 @@ basis = "track"
 km = 147.1
 
 [[place]]
+kind = "range"
+slug = "blue-ridge-mountains"
+basis = "track"
+km = 398.2
+
+[[place]]
 kind = "wilderness"
 slug = "big-frog-wilderness"
 basis = "track"
@@ -159,6 +165,15 @@ date = "2026-11-20"
 change = "The trail was placed in Great Smoky Mountains National Park, Big Frog Wilderness, Cohutta Wilderness, Joyce Kilmer-Slickrock Wilderness, Little Frog Mountain Wilderness, Upper Bald River Wilderness."
 fields = ["place"]
 basis = "Measured from the trail's main track against the GMBA Mountain Inventory v2 (Snethlage et al. 2022), via EarthEnv outlines (gmba-v2, 2026-11-20), the National Park Service, Land Resources Division outlines (nps, 2026-11-20), the Wilderness Connect, University of Montana (wilderness.net) outlines (wilderness-connect, 2026-11-20) by tools/place_trails.py."
+basis_url = "https://www.earthenv.org/mountains"
+asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-03"
+change = "The trail was placed in Blue Ridge Mountains."
+fields = ["place"]
+basis = "Measured from the trail's main track against the GMBA Mountain Inventory v2 (Snethlage et al. 2022), via EarthEnv outlines (gmba-v2, 2026-12-03), the National Park Service, Land Resources Division outlines (nps, 2026-12-03), the Wilderness Connect, University of Montana (wilderness.net) outlines (wilderness-connect, 2026-12-03) by tools/place_trails.py."
 basis_url = "https://www.earthenv.org/mountains"
 asked_by = "the dataset's own check"
 outcome = "applied"

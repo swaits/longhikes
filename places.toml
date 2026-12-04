@@ -1868,16 +1868,6 @@ source_version = "2026-11-20"
 box = [-113.11, 37.0, -112.9, 37.14]
 
 [[place]]
-slug = "carlsbad-caverns-wilderness"
-kind = "wilderness"
-name = "Carlsbad Caverns Wilderness"
-where = ["NM"]
-source = "wilderness-connect"
-source_id = "100"
-source_version = "2026-11-20"
-box = [-104.68, 32.04, -104.43, 32.2]
-
-[[place]]
 slug = "carson-iceberg-wilderness"
 kind = "wilderness"
 name = "Carson-Iceberg Wilderness"
@@ -2206,16 +2196,6 @@ source = "wilderness-connect"
 source_id = "198"
 source_version = "2026-11-20"
 box = [-88.43, 37.58, -88.37, 37.63]
-
-[[place]]
-slug = "gates-of-the-arctic-wilderness"
-kind = "wilderness"
-name = "Gates of the Arctic Wilderness"
-where = ["AK"]
-source = "wilderness-connect"
-source_id = "199"
-source_version = "2026-11-20"
-box = [-157.0, 67.02, -149.77, 68.66]
 
 [[place]]
 slug = "gila-wilderness"

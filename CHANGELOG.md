@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 - Places brought up to date after the monthly check
+
+- The Sheltowee Trace is now listed in Big South Fork National River and Recreation Area, which its track crosses for about 11.5 miles; the park was added on 2026-11-29 and the trail had not been measured against it.
+- Nine trails now name the larger range they cross where a smaller range was taken off the site on 2026-11-20: the Appalachian Trail, the Benton MacKaye Trail and the Mountains-to-Sea Trail are in the Blue Ridge Mountains; the Bristol Hills Trail, the Finger Lakes Trail and the North Country Trail are on the Allegheny Plateau; the High Sierra Trail and the Rae Lakes Loop are in the Sierra Nevada; and the Sentier international des Appalaches is in the Appalachian Mountains.
+- The Brooks Range Traverse no longer names Gates of the Arctic Wilderness, and the Guadalupe Ridge Trail no longer names Carlsbad Caverns Wilderness: each holds exactly the trails of the national park of the same name, which stays listed.
+- The monthly place check now stops with an error naming the source when an outline download fails, comes back empty or comes back short, instead of reporting the trails as in no place.
+
 ## 2026-12-03 - Theodore Solomons Trail listed, and removed from the left-out list
 
 - The Theodore Solomons Trail, a guidebook route in California's Sierra Nevada from Glacier Point in Yosemite to Horseshoe Meadow, is new at 271.3 miles, the figure SoCal Hiker gives from the route's guidebook. Dennis R. Gagnon developed it in 1974 as a lower elevation alternative to the John Muir Trail.

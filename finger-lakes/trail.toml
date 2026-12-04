@@ -11,7 +11,7 @@ length_note = "580 mi for the main trail, as the Finger Lakes Trail Conference's
 tier = "regional"
 designation = "Finger Lakes Trail Conference; the North Country NST follows it in NY"
 wave = 1
-places_checked = "2026-11-20"
+places_checked = "2026-12-03"
 places_track = "3a0988d427c947da"
 
 [source]
@@ -83,6 +83,12 @@ url = "https://www.longtrailswiki.net/wiki/Finger_Lakes_Trail"
 
 [[place]]
 kind = "range"
+slug = "allegheny-plateau"
+basis = "track"
+km = 8.4
+
+[[place]]
+kind = "range"
 slug = "catskill-mountains"
 basis = "track"
 km = 117.4
@@ -122,5 +128,14 @@ change = "A season was estimated: April to October."
 fields = ["hike.season", "hike.months", "hike.season_basis", "hike.season_method"]
 basis = "No page states a season: the one page found contradicts itself. It was set by judgement from the climate at the trail's elevation and from similar trails."
 basis_url = "https://www.chelsa-climate.org/datasets/chelsa_climatologies"
+asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-03"
+change = "The trail was placed in Allegheny Plateau."
+fields = ["place"]
+basis = "Measured from the trail's main track against the GMBA Mountain Inventory v2 (Snethlage et al. 2022), via EarthEnv outlines (gmba-v2, 2026-12-03) by tools/place_trails.py."
+basis_url = "https://www.earthenv.org/mountains"
 asked_by = "the dataset's own check"
 outcome = "applied"

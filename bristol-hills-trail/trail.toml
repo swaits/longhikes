@@ -9,7 +9,7 @@ length_note = "roughly 55 mi, per Go Finger Lakes; CNY Hiking says over 50 mi"
 tier = "regional"
 designation = "A branch trail of the Finger Lakes Trail, as CNY Hiking and Go Finger Lakes describe it"
 wave = 1
-places_checked = "2026-11-20"
+places_checked = "2026-12-03"
 places_track = "69f6a84ced259132"
 
 [source]
@@ -78,6 +78,12 @@ url = "https://www.chelsa-climate.org/datasets/chelsa_climatologies"
 publisher = "WSL (CHELSA) and NOAA NCEI (ETOPO)"
 facts = ["season", "months"]
 
+[[place]]
+kind = "range"
+slug = "allegheny-plateau"
+basis = "track"
+km = 33.2
+
 # History of this record, oldest first. Add to it; never rewrite it.
 # See docs/schema.md, section [[history]].
 
@@ -105,5 +111,14 @@ change = "A season was estimated: May to October."
 fields = ["hike.season", "hike.months", "hike.season_basis", "hike.season_method"]
 basis = "No page states a season. It was set by judgement from the climate at the trail's elevation and from similar trails."
 basis_url = "https://www.chelsa-climate.org/datasets/chelsa_climatologies"
+asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-03"
+change = "The trail was placed in Allegheny Plateau."
+fields = ["place"]
+basis = "Measured from the trail's main track against the GMBA Mountain Inventory v2 (Snethlage et al. 2022), via EarthEnv outlines (gmba-v2, 2026-12-03) by tools/place_trails.py."
+basis_url = "https://www.earthenv.org/mountains"
 asked_by = "the dataset's own check"
 outcome = "applied"

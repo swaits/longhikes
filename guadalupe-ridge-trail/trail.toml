@@ -106,12 +106,6 @@ source = "https://www.nps.gov/thingstodo/grt.htm"
 
 [[place]]
 kind = "wilderness"
-slug = "carlsbad-caverns-wilderness"
-basis = "stated"
-source = "https://www.nps.gov/thingstodo/grt.htm"
-
-[[place]]
-kind = "wilderness"
 slug = "guadalupe-mountains-wilderness"
 basis = "stated"
 source = "https://www.nps.gov/thingstodo/grt.htm"
@@ -150,6 +144,15 @@ date = "2026-11-20"
 change = "The trail was placed in Carlsbad Caverns National Park, Guadalupe Mountains National Park, Carlsbad Caverns Wilderness and Guadalupe Mountains Wilderness from published pages, as it has no track to measure."
 fields = ["place"]
 basis = "The page says: \"Over 20 miles (32 km) of the GRT is within Carlsbad Caverns National Park.\" (Carlsbad Caverns National Park) The page says: \"The 100 mile (161 km) Guadalupe Ridge Trail (GRT) starts in Guadalupe Mountains National Park, at the highest point in Texas—Guadalupe Peak (8751 ft/2667 m).\" (Guadalupe Mountains National Park) The page says: \"A Wilderness Use Permit is required for overnight use in Carlsbad Caverns and Guadalupe Mountains National Parks.\" (Carlsbad Caverns Wilderness, Guadalupe Mountains Wilderness)"
+basis_url = "https://www.nps.gov/thingstodo/grt.htm"
+asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-03"
+change = "The trail was taken out of Carlsbad Caverns Wilderness, a twin of Carlsbad Caverns National Park: it holds exactly the park's trails and shares its name, so the park is listed alone."
+fields = ["place"]
+basis = "The monthly place check found Carlsbad Caverns Wilderness a twin of Carlsbad Caverns National Park: the same trails and the same name. The place tool lists the park only."
 basis_url = "https://www.nps.gov/thingstodo/grt.htm"
 asked_by = "the dataset's own check"
 outcome = "applied"

@@ -1,0 +1,150 @@
+# Long-trail record. Field meanings: docs/schema.md in this repository.
+
+id = "theodore-solomons-trail"
+name = "Theodore Solomons Trail"
+country = "US"
+regions = ["CA"]
+length_km = 437
+length_note = "271.3 mi, the route's guidebook figure as SoCal Hiker reports it: \"According to the TST guide book, the trail is 271.3 miles long.\" Other pages give other figures: a bookseller's listing of Gary Buscombe's 1983 guidebook to the route gives 290 miles, and a hiker's page says \"about 250 miles\". The guidebook's figure is used. It is not measured from a track."
+kind = "route"
+tier = "regional"
+designation = "Guidebook route (Dennis R. Gagnon, 1974); no agency or association"
+wave = 1
+places_checked = "2026-12-03"
+
+[source]
+status = "none"
+publisher = "Western Tanager Press (publishes the route in Dennis R. Gagnon's guidebook)"
+publisher_url = "https://archive.org/details/guidetotheodores0000gagn"
+url = "https://archive.org/details/guidetotheodores0000gagn"
+format = "No line included"
+crs = "EPSG:4326"
+licence = "none-stated"
+licence_text = "No track is included, so no source licence applies to a track. This record names the route's author and the pages its facts were read on: the Internet Archive's record of Dennis R. Gagnon's Guide to the Theodore Solomons Trail (Western Tanager, 1992), an Internet Archive copy of SoCal Hiker's page on the trail (archived 2024-02-24) and Lady on a Rock's post of 2018-09-29, read 2026-12-03."
+attribution = "none (no line included)"
+osm_only = false
+mainline = "No track is included; the track is the guidebooks' maps."
+source_checked = "2026-12-03"
+redistributable = true
+line_source = "none (no line included)"
+line_file = ""
+line_absent_reason = "The route is described in guidebooks, and no track from its author was found. No track is included from any source, OpenStreetMap included. Get the route from the guidebooks."
+
+[osm]
+relation = 0
+note = "Not recorded: the route is a guidebook route and no track is included."
+
+[shield]
+status = "no-logo-exists"
+logo_source = ""
+contact = "Dennis R. Gagnon"
+note = "No emblem of its own was found. The Internet Archive's record of the guidebook (https://archive.org/details/guidetotheodores0000gagn) shows only the book; this is a guidebook route over park and forest trails that keep their own marking."
+logo_file = ""
+logo_owner = ""
+
+[verification]
+verified = false
+note = "No line to measure."
+
+[route]
+creator = "Dennis R. Gagnon"
+year = 1974
+line_policy = "sold"
+note = "From Glacier Point in Yosemite to Horseshoe Meadow. Gary Buscombe's A Hiking Guide to the Theodore Solomons Trail (High Adventure Press, 1983) is a second guidebook to it. The guidebooks' maps are the track; none is copied here."
+
+[[guide]]
+title = "Guide to the Theodore Solomons Trail"
+author = "Dennis R. Gagnon"
+access = "purchase"
+url = "https://archive.org/details/guidetotheodores0000gagn"
+format = "book"
+publisher = "Western Tanager"
+edition = "1992"
+link_is = "library"
+
+[hike]
+summary = "The Theodore Solomons Trail is a long-distance route in California's Sierra Nevada, from Glacier Point in Yosemite to Horseshoe Meadow, passing through Yosemite, Kings Canyon and Sequoia National Parks and the Sierra National Forest. Dennis R. Gagnon developed it in 1974 as a lower elevation alternative to the John Muir Trail, which it runs largely parallel to, and it is named after Theodore Solomons, an early Sierra mountaineer. For almost all of its length it is in backcountry and wilderness."
+start = "Glacier Point, Yosemite National Park, California"
+start_lonlat = [-119.574, 37.731]
+end = "Horseshoe Meadow, California"
+end_lonlat = [-118.176, 36.445]
+shape = "point-to-point"
+season = "July to September"
+months = [7, 8, 9]
+season_basis = "estimate"
+season_method = "No page states a season. It was judged from the climate along the route and from similar Sierra trails: snow and high water at fords last into early summer, and fall storms arrive in October. Confidence: medium."
+caution = "A hiker who has segment-hiked each section several times wrote in a comment on SoCal Hiker's page that a lot has changed since both guidebooks came out. A hiker's party could not cross the Middle Fork of the Kings River early in the season, in June, and turned around at Simpson Meadow."
+checked = "2026-12-03"
+
+[[hike.source]]
+url = "https://ladyonarock.com/off-to-finish-the-theodore-solomons-trail/"
+publisher = "Lady on a Rock (a hiker's blog), post of 2018-09-29"
+facts = ["summary", "start", "end", "shape", "caution"]
+
+[[hike.source]]
+url = "https://web.archive.org/web/20240224163543/https://socalhiker.net/backpacking/theodore-solomons-trail/"
+publisher = "SoCal Hiker (read from an Internet Archive copy of 2024-02-24, because the page is no longer served), with a comment on it by a hiker who has segment-hiked the route"
+facts = ["caution"]
+
+[[hike.source]]
+url = "https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/253478"
+publisher = "U.S. Geological Survey, Geographic Names Information System (public domain): Glacier Point, feature 253478"
+facts = ["start_lonlat"]
+
+[[hike.source]]
+url = "https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/271655"
+publisher = "U.S. Geological Survey, Geographic Names Information System (public domain): Horseshoe Meadow, feature 271655"
+facts = ["end_lonlat"]
+
+[[hike.source]]
+url = "https://www.chelsa-climate.org/datasets/chelsa_climatologies"
+publisher = "WSL (CHELSA) and NOAA NCEI (ETOPO)"
+facts = ["season", "months"]
+
+[[place]]
+kind = "park"
+slug = "yosemite-national-park"
+basis = "stated"
+source = "https://ladyonarock.com/off-to-finish-the-theodore-solomons-trail/"
+
+[[place]]
+kind = "park"
+slug = "sequoia-and-kings-canyon-national-parks"
+basis = "stated"
+source = "https://ladyonarock.com/off-to-finish-the-theodore-solomons-trail/"
+
+[[place]]
+kind = "range"
+slug = "sierra-nevada"
+basis = "stated"
+source = "https://ladyonarock.com/off-to-finish-the-theodore-solomons-trail/"
+
+# History of this record, oldest first. Add to it; never rewrite it.
+# See docs/schema.md, section [[history]].
+
+[[history]]
+date = "2026-12-03"
+change = "The record was added: Theodore Solomons Trail, 271.3 miles (437 km), a guidebook route by Dennis R. Gagnon from Glacier Point to Horseshoe Meadow, with no track. It was left out on 2026-11-19 as waiting for a published length; SoCal Hiker reports the guidebook's figure."
+fields = ["record"]
+basis = "SoCal Hiker's page says: \"According to the TST guide book, the trail is 271.3 miles long.\" Lady on a Rock's post says: \"The trail was developed by Dennis R. Gagnon in 1974\". The owner of the dataset ruled that the trail is listed at 271.3 miles."
+basis_url = "https://web.archive.org/web/20240224163543/https://socalhiker.net/backpacking/theodore-solomons-trail/"
+asked_by = "the owner of the dataset"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-03"
+change = "A season was estimated: July to September."
+fields = ["hike.season", "hike.months", "hike.season_basis", "hike.season_method"]
+basis = "No page states a season. It was set by judgement from the climate of the Sierra Nevada and from similar trails."
+basis_url = "https://www.chelsa-climate.org/datasets/chelsa_climatologies"
+asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-03"
+change = "The trail was placed in Yosemite National Park, Sequoia and Kings Canyon National Parks and the Sierra Nevada from published pages, as it has no track to measure."
+fields = ["place"]
+basis = "The page says: \"The Theodore Solomons Trail (TST) is a long-distance trail in the Sierra Nevada mountain range of California, passing through Yosemite, Kings Canyon and Sequoia National Parks, and the Sierra National Forest.\""
+basis_url = "https://ladyonarock.com/off-to-finish-the-theodore-solomons-trail/"
+asked_by = "the dataset's own check"
+outcome = "applied"

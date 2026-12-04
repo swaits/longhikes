@@ -10,7 +10,7 @@ The counts at this release:
 
 <!-- BEGIN COUNTS -->
 
-239 trails, 125 with a track and 114 with no track included. Of these, 82 are routes: 2 with a track and 80 without.
+240 trails, 125 with a track and 115 with no track included. Of these, 83 are routes: 2 with a track and 81 without.
 
 <!-- END COUNTS -->
 
@@ -281,6 +281,7 @@ A route is a trail that a hiker worked out and published. The record names the a
 | teton-crest-route | Teton Crest Route | US | WY | 95 | Wilderness Mindset | sold | no | [Teton Crest Route Map Pack](https://wildernessmindset.com/product/teton-crest-route-map-pack/) (purchase) |
 | teton-range-traverse | Teton Range Traverse | US | WY | 171 | Cam Honan | unclear | no | [Teton Range Traverse](https://thehikinglife.com/2017/07/teton-range-traverse/) (free) |
 | teton-wilderness-loop | Teton Wilderness Loop | US | WY | 97 | Douglas Lorain | sold | no | [Backpacking Wyoming: From Towering Granite Peaks to Steaming Geyser Basins](https://shop.adventurewithkeen.com/product/backpacking-wyoming/) (purchase) |
+| theodore-solomons-trail | Theodore Solomons Trail | US | CA | 437 | Dennis R. Gagnon | sold | no | [Guide to the Theodore Solomons Trail](https://archive.org/details/guidetotheodores0000gagn) (purchase) |
 | three-sisters-loop | Three Sisters Loop | US | OR | 74 | Eli Boschetto | sold | no | [Backpacking Oregon: Overnight and Multiday Routes](https://www.mountaineers.org/books/books/backpacking-oregon-overnight-and-multiday-routes) (purchase) |
 | trans-adirondack-route | Trans Adirondack Route | US | NY | 391 | Erik Schlimmer | sold | no | [Blue Line to Blue Line, with a map set](https://erikschlimmer.com/books-sale-/) (purchase) |
 | utah-thirteeners | Utah Thirteeners | US | UT | 97 | Jason Dorais and Tom Goth | open | no | [Utah Thirteeners (UT) route page](https://fastestknowntime.com/route/utah-thirteeners-ut) (free) |

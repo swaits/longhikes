@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 - Theodore Solomons Trail listed, and removed from the left-out list
+
+- The Theodore Solomons Trail, a guidebook route in California's Sierra Nevada from Glacier Point in Yosemite to Horseshoe Meadow, is new at 271.3 miles, the figure SoCal Hiker gives from the route's guidebook. Dennis R. Gagnon developed it in 1974 as a lower elevation alternative to the John Muir Trail.
+- It was left out on 2026-11-19 as waiting, because no page then read stated its length. Its entry has left `left-out.toml`. The record also gives the other figures pages state: 290 miles in a bookseller's listing of Gary Buscombe's 1983 guidebook, and about 250 miles on a hiker's page.
+- No track is included from any source; the page shows the start and the end on a map. The season is estimated, July to September, with medium confidence.
+
 ## 2026-11-29 - The Big South Fork loop now leads with Big South Fork
 
 - The 54.7 mile loop in Big South Fork National River and Recreation Area is now called "Big South Fork: John Muir Trail-Rock Creek-West Entrance", so a reader who knows only the California John Muir Trail is not misled. Its page now says plainly that the John Muir Trail in the Park Service's name for it is Big South Fork's own trail in Tennessee and Kentucky, not California's. The id is unchanged.

@@ -157,7 +157,7 @@ A trail may be listed with no track included, when no track for it may be shared
 | pacific-crest | Pacific Crest National Scenic Trail | US | CA, OR, WA | 4265 | yes | CC-BY-4.0 |
 | pacific-northwest | Pacific Northwest National Scenic Trail | US | MT, ID, WA | 1931 | yes | us-gov-public-domain |
 | paumanok-path | Paumanok Path | US | NY | 201 | yes | ODbL-1.0 |
-| pinhoti | Pinhoti Trail | US | AL, GA | 540 | yes | ODbL-1.0 |
+| pinhoti | Pinhoti Trail | US | AL, GA | 564 | yes | ODbL-1.0 |
 | prescott-circle | Prescott Circle Trail | US | AZ | 90 | yes | ODbL-1.0 |
 | ptarmigan-glenns-lake-highline-loop | North Circle | US | MT | 84 | yes | us-gov-public-domain |
 | quehanna | Quehanna Trail | US | PA | 119 | yes | ODbL-1.0 |

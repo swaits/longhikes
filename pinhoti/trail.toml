@@ -4,8 +4,8 @@ id = "pinhoti"
 name = "Pinhoti Trail"
 country = "US"
 regions = ["AL", "GA"]
-length_km = 540
-length_note = "about 335 mi"
+length_km = 564
+length_note = "350.2 mi, Pinhoti Trail Alliance section charts, 179.0 in Alabama and 171.2 in Georgia; older pages give 335 mi, and the included track measures 533.3 km"
 tier = "regional"
 designation = "Pinhoti Trail Alliance; part of the Great Eastern Trail"
 wave = 1
@@ -45,9 +45,9 @@ logo_owner = ""
 verified = true
 date = "2026-11-16"
 measured_km = 533.3
-difference_percent = -1.2
+difference_percent = -5.4
 parts = 1
-note = "224 ways, 533.3 km in 1 part, 1.2% short of 540 km. The earlier track, 537.1 km in 226 ways, held both carriageways of Walnut Avenue; the copies, 4.0 km, were left out."
+note = "224 ways, 533.3 km in 1 part, 5.4% short of 564 km. The earlier track, 537.1 km in 226 ways, held both carriageways of Walnut Avenue; the copies, 4.0 km, were left out."
 
 [hike]
 summary = "The Pinhoti Trail is a Southern Appalachian long-distance trail through Alabama and Georgia. It begins at Flagg Mountain in Alabama, in montane longleaf pine forest, and links in Georgia to the Benton MacKaye Trail toward Springer Mountain."
@@ -87,6 +87,12 @@ facts = ["days", "season", "months", "travel"]
 title = "Pinhoti Trail"
 publisher = "LongTrailsWiki"
 url = "https://www.longtrailswiki.net/wiki/Pinhoti_Trail"
+
+[[link]]
+title = "Pinhoti Trail Guide"
+publisher = "Pinhoti Scout"
+url = "https://pinhotiscout.com/trail-guide"
+note = "Free guide and map for the whole trail, with water sources and hiker reports, shelters, campsites, resupply and downloadable GPX."
 
 [[place]]
 kind = "range"
@@ -150,4 +156,13 @@ fields = ["place"]
 basis = "Measured from the trail's main track against the GMBA Mountain Inventory v2 (Snethlage et al. 2022), via EarthEnv outlines (gmba-v2, 2026-11-20), the Wilderness Connect, University of Montana (wilderness.net) outlines (wilderness-connect, 2026-11-20) by tools/place_trails.py."
 basis_url = "https://www.earthenv.org/mountains"
 asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-06"
+change = "The length was changed from about 335 miles (540 km) to 350.2 miles (564 km), and Pinhoti Scout was added as a link."
+fields = ["length_km", "length_note"]
+basis = "Pinhoti Scout's guide page gives 350.2 miles, 179.0 in Alabama and 171.2 in Georgia, measured on the official Pinhoti Trail Association section charts; older pages give 335 miles, and the included track measures 533.3 km."
+basis_url = "https://github.com/swaits/longhikes/issues/3"
+asked_by = "a hiker"
 outcome = "applied"

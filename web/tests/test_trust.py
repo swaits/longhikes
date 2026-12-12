@@ -260,28 +260,41 @@ class InBrief(unittest.TestCase):
             self.assertEqual("highest point" in paragraph,
                              bool(h.get("high_point") or h.get("high_point_m") or rec["derived"].get("elevation")), rec["id"])
 
-    def test_the_map_area_comes_first_and_the_paragraph_is_under_it(self):
+    def test_character_first_hierarchy_across_every_record(self):
+        recs = records.load_records(ROOT)
+        for rec in recs:
+            if rec["id"] in SITE.name_lang:
+                rec["derived"]["name_lang"] = SITE.name_lang[rec["id"]]
+            body = str(trail.render(rec, SITE, recs)[2])
+            order = ['class="titleblock', 'class="trail-summary"', 'class="trail-actions"',
+                     'id="glance-title"', 'id="planning-title"', 'id="geography-title"',
+                     'id="resources-title"', 'id="onward-title"', 'id="about-data"', 'id="record-history"']
+            at = [body.index(x) for x in order]
+            self.assertEqual(at, sorted(at), f"{rec['id']}: {order}")
+            self.assertNotIn("map--empty", body, rec["id"])
+            self.assertNotIn("Nothing drawn", body, rec["id"])
+            self.assertNotIn("glance__toggle", body, rec["id"])
+            glance = body[body.index('<section class="glance'):body.index("</section>", body.index('<section class="glance'))]
+            self.assertEqual(re.findall(r"<dt>(.*?)</dt>", glance), ["Length", "Time", "Season", "Shape"], rec["id"])
+            # Exactly one GPX resource section (#download or #track), never repeated
+            if rec["derived"]["downloads"] if "downloads" in rec["derived"] else common.has_line(rec):
+                pass
+            else:
+                self.assertEqual(body.count('id="track"'), 1, rec["id"])
+
+    def test_appalachian_hierarchy_and_head_contents(self):
         rec = load("appalachian")
         body = str(trail.render(rec, SITE, [rec])[2])
-        order = ['class="titleblock', 'class="trail-actions"', 'class="mapfig ', 'id="glance-title"',
-                 'class="detail__text"', 'id="brief-title"', 'class="trail-summary"', 'class="trail-brief"',
-                 'class="note trail-checked"']
+        order = ['class="titleblock', 'class="trail-summary"', 'class="trail-actions"',
+                 'class="note trail-checked"', 'id="glance-title"', 'id="planning-title"',
+                 'id="geography-title"', 'class="mapfig ', 'id="elevation-title"',
+                 'id="resources-title"', 'id="morelinks-title"', 'id="about-data"']
         at = [body.index(x) for x in order]
         self.assertEqual(at, sorted(at), order)
-        self.assertIn('<h2 id="brief-title" class="vh">In brief</h2>', body)
-        self.assertIn("<strong>In brief.</strong>", body)
-        self.assertLess(body.index('id="brief-title"'), body.index('id="morelinks-title"') if 'id="morelinks-title"' in body else len(body))
-
-    def test_nothing_stands_between_the_head_and_the_map(self):
-        rec = load("appalachian")
-        body = str(trail.render(rec, SITE, [rec])[2])
-        between = body[body.index('class="page-head page-head--trail"'):body.index('class="mapfig ')]
-        self.assertNotIn("trail-lede", between)
-        self.assertNotIn("trail-summary", between)
-        # the actions are part of the head, and the phone's strip of key facts is the only thing after it
-        head = between[:between.index('<div class="container detail')]
+        head = body[body.index('class="page-head page-head--trail"'):body.index('<div class="container detail')]
+        self.assertIn('class="trail-summary"', head)
         self.assertIn('class="trail-actions"', head)
-        self.assertIn('class="trail-strip"', between[len(head):])
+        self.assertNotIn('class="trail-strip"', body)
 
 
 def words_km(rec):

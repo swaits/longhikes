@@ -309,12 +309,13 @@ class SketchMapTest(unittest.TestCase):
         self.assertIn('data-lon="-110.0" data-lat="40.0"', body)
         self.assertIn('data-lon="-100.0" data-lat="45.0"', body)
         self.assertIn('aria-describedby="termini-sk"', body)
-        # the notice stays, beside the map and not inside its frame
+        # the single track notice is in Resources, not inside the map frame
         self.assertIn("GPX: ", body)
         self.assertIn("A trail is listed without a GPX when no track for it may be passed on.", body)
         self.assertIn("Where to ask for the track", body)
-        frame = body[body.index('<div class="mapfig__frame">'):body.index('<div class="termini-notice">')]
+        frame = body[body.index('<figure class="mapfig'):body.index('</figure>', body.index('<figure class="mapfig'))]
         self.assertNotIn("map__message", frame)
+        self.assertNotIn("termini-notice", frame)
         # the words say what is shown, and never call the track a line
         self.assertIn("Only the start and the end are shown. There is no track for this trail here, "
                       "and the site does not guess one.", body)
@@ -340,23 +341,23 @@ class SketchMapTest(unittest.TestCase):
         self.assertIn("Only the place where it starts and ends is shown.", body)
         self.assertIn("A trail is listed without a GPX when no track for it may be passed on.", body)
 
-    def test_a_point_to_point_trail_with_one_point_keeps_the_empty_frame(self):
+    def test_a_point_to_point_trail_with_one_point_has_no_empty_map_frame(self):
         for rec in (sketch_rec(end=None), sketch_rec(start=None)):
             _t, _d, body, needs_map = trail.render(rec, GH)
             self.assertFalse(needs_map)
-            self.assertIn("map--empty", body)
+            self.assertNotIn("map--empty", body)
+            self.assertNotIn("Nothing drawn", body)
             self.assertNotIn("sketch.json", body)
             self.assertNotIn("terminus-item", body)
-            self.assertIn("No map is drawn: there is no track for this trail here, and the site does not guess one.",
-                          body)
+            self.assertEqual(body.count('id="track"'), 1)
 
-    def test_trail_page_without_a_point_keeps_the_empty_frame(self):
+    def test_trail_page_without_a_point_has_no_empty_map_frame(self):
         _t, _d, body, needs_map = trail.render(make("plain", "Plain Trail"), GH)
         self.assertFalse(needs_map)
-        self.assertIn("map--empty", body)
+        self.assertNotIn("map--empty", body)
+        self.assertNotIn("Nothing drawn", body)
         self.assertNotIn("sketch.json", body)
-        self.assertIn("No map is drawn: there is no track for this trail here, and the site does not guess one.", body)
-        self.assertIn("Nothing drawn", body)
+        self.assertEqual(body.count('id="track"'), 1)
 
 
 class ScriptAndDocsTest(unittest.TestCase):

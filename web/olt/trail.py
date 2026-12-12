@@ -499,6 +499,22 @@ def checked_line(rec):
 LONG_NAME = 48
 
 
+def trail_crest(rec):
+    """The trail's logo plate when it has one; "" otherwise.
+
+    Integration point for sibling artwork(rec, detail=True).
+    """
+    if not common.shield_url(rec):
+        return ""
+    return common.plate(rec, size="lg", link=True, eager=True)
+
+
+def _kicker_place(rec):
+    """Concise place label for the page kicker ("Oregon", "14 states", "across Canada")."""
+    place = places_short(rec)
+    return place[3:] if place.startswith("in ") else place
+
+
 def page_head(rec, author_links=None):
     route = common.is_route(rec)
     crumbs = ['<li><a href="/regions/">Places</a></li>']
@@ -511,51 +527,57 @@ def page_head(rec, author_links=None):
     elif groups:
         crumbs.append(f'<li><a href="/regions/#across-canada">{esc(facets.ACROSS_CANADA_NAME)}</a></li>')
     crumbs.append(f'<li aria-current="page">{common.name(rec)}</li>')
-    has_plate = bool(common.shield_url(rec))
+    crest = trail_crest(rec)
+    has_plate = bool(crest)
     abbr = rec.get("short_name", "")
     abbr_html = f' <span class="titleblock__abbr">{esc(abbr)}</span>' if abbr else ""
     # The name hikers use leads the page; the recorded name stays, just under it.
     common_name = rec.get("common_name", "")
     heading = esc(common_name) if common_name else common.name(rec)
     full_name = f'<p class="titleblock__sub">Full name: {common.name(rec)}</p>' if common_name else ""
-    plate = common.plate(rec, size="lg", link=True, eager=True) if has_plate else ""
     tag_html = common.badges(rec)
-    kicker = f'<p class="cluster">{tag_html}</p>' if tag_html else ""
+    place_label = _kicker_place(rec)
+    if tag_html:
+        kicker_parts = f"{tag_html}<span class=\"titleblock__place\">{esc(place_label)}</span>" if place_label else str(tag_html)
+    else:
+        kind_label = words.label(words.KINDS, common.kind(rec))
+        kicker_parts = f'<span class="titleblock__kind">{esc(kind_label)}</span>' + (
+            f' <span class="titleblock__place">&middot; {esc(place_label)}</span>' if place_label else ""
+        )
+    kicker = f'<p class="cluster titleblock__kicker">{kicker_parts}</p>'
     lead = lead_line(rec)
     define = route_definition() if route else ""
-    # The actions belong to the head: on a wide screen they stand at its right, over the column of
-    # facts; on a narrow one they are one row under the name (style.css .trail-head).
+    summary = hike.summary(rec)
+    lede = common.rich(summary) if summary else fallback_lede(rec)
     return f"""<div class="page-head page-head--trail">
   <div class="container trail-head">
     <nav class="breadcrumb" aria-label="Breadcrumb"><ol>{"".join(crumbs)}</ol></nav>
     <header class="titleblock{" titleblock--with-plate" if has_plate else ""}{" titleblock--long" if len(common_name or rec["name"]) > LONG_NAME else ""}">
-      {plate}
       <div class="titleblock__text">
         {kicker}
         <h1>{heading}{abbr_html}</h1>
         {full_name}{f'<p class="titleblock__sub">{lead_html(rec, lead, author_links)}</p>' if lead else ""}
         {define}
       </div>
+      {crest}
     </header>
+    <p class="trail-summary">{lede}</p>
     {action_buttons(rec)}
+    {checked_line(rec)}
   </div>
 </div>"""
 
 
 def action_buttons(rec):
-    """The trail's actions, in its head: the GPX (or where to get it), the trail's own page, Save."""
+    """The trail's primary actions: official information and Save."""
     actions = []
-    if rec["derived"].get("downloads"):
-        actions.append(f'<a class="button button--primary trail-actions__gpx" href="#download">{common.ICON_DOWNLOAD}Download the GPX</a>')
-    else:
-        actions.append(f'<a class="button button--quiet trail-actions__gpx" href="#track">GPX: {esc(facets.gpx_status_text(rec))}</a>')
     official = official_link(rec)
     if official:
-        actions.append(f'<a class="button button--link" href="{esc(official[0])}">{esc(official[1])} {common.ICON_EXTERNAL}</a>')
+        actions.append(f'<a class="button button--primary trail-actions__official" href="{esc(official[0])}">{esc(official[1])} {common.ICON_EXTERNAL}</a>')
     elif more_links(rec):
         # No page of its own: the first of the pages about the trail stands in, named by its publisher.
         first = more_links(rec)[0]
-        actions.append(f'<a class="button button--link" href="{esc(first["url"])}">'
+        actions.append(f'<a class="button button--primary trail-actions__official" href="{esc(first["url"])}">'
                        f'{esc(first["publisher"])} {common.ICON_EXTERNAL}</a>')
     actions.append(str(common.save_button(rec, row=False)))
     return f'<p class="trail-actions">{"".join(actions)}</p>'
@@ -645,108 +667,112 @@ PERMITS = "Permits"
 
 
 def glance(rec, records=None, place_infos=()):
-    """The hiker's facts at a glance, under the attribute names every page uses.
+    """The four headline facts: length, time, season and shape.
 
-    records: every trail, so that terrain, shape, time and length link to the
-    lists they put the trail in (left out when None). place_infos: the places with
-    a page (olt/places.py collect); the trail's own are linked in the Where row."""
-    h = hike.table(rec)
-    # The length leads, set large. A built or a whole-system figure under it is a line across the
-    # whole panel, so the row is as wide as the panel.
-    rows = [glance_row(facets.LENGTH, words.length(rec["length_km"], "stack", rec["derived"]["length_mi"]),
-                       length_asides(rec, records), wide=bool(rec.get("built_km") or rec.get("system_km")))]
-    rows.append(glance_row(facets.TIME, facets.time_text(rec), time_note(rec, records)))
+    records: every trail, so that shape, time and length link to the
+    lists they put the trail in (left out when None).
+    """
+    rows = [
+        glance_row(facets.LENGTH, words.length(rec["length_km"], "stack", rec["derived"]["length_mi"]),
+                   length_asides(rec, records)),
+        glance_row(facets.TIME, facets.time_text(rec), time_note(rec, records)),
+    ]
     season = facets.season_text(rec)
     if season:
         rows.append(glance_row(facets.SEASON, season, facets.season_note(rec)))
-    if facets.walking(rec):
-        walking = facets.WALKING_VALUES[facets.walking(rec)]
-        if facets.walking(rec) in facets.CROSS_COUNTRY:
-            walking = list_anchor(records, "off-trail", walking) or walking
-        rows.append(glance_row(facets.WALKING, walking))
-    elev = elevation.get(rec)
-    if h.get("high_point") or h.get("high_point_m"):
-        # A named, sourced high point is better than a computed number.
-        value = Markup(esc(h.get("high_point", "")))
-        if h.get("high_point_m"):
-            value = Markup(f'{value}{"<br>" if h.get("high_point") else ""}{words.elevation(h["high_point_m"])}')
-        rows.append(glance_row("High point", value))
-    elif elev:
-        rows.append(glance_row("High point", words.elevation(elev["highest"]["m"]),
-                               elevation.COMPUTED_NOTE))
-    if elev:
-        low = elev["lowest"]
-        low_note = ("Sea level. " if elevation.is_sea_level(low) else "") + elevation.COMPUTED_NOTE
-        rows.append(glance_row("Low point", words.elevation(low["m"]), low_note))
-        climb = Markup(str(words.elevation(elev["ascent_m"])))
-        if elevation.show_descent(elev):
-            climb = Markup(f'{climb}<br>Descent: {words.elevation(elev["descent_m"])}')
-        if facets.shape(rec) == "loop":
-            climb_note = elevation.COMPUTED_NOTE
-        else:
-            climb_note = f"Computed from the track, {elevation.direction_words(elev)}."
-        rows.append(glance_row("Climb", climb, climb_note))
-    ends = hike.ends(rec)
-    if ends:
-        label, text = ends
-        if isinstance(text, tuple):
-            text = Markup(f'{esc(text[0])}<span class="glance__to"> to </span>{esc(text[1])}')
-        if facets.shape(rec):
-            text = Markup(f'<strong>{shape_label(rec, records)}.</strong> {esc(text) if not isinstance(text, Markup) else text}')
-            label = facets.SHAPE
-        rows.append(glance_row(label, text, wide=True))
-    elif facets.shape(rec):
-        rows.append(glance_row(facets.SHAPE, shape_label(rec, records)))
+    shape = shape_label(rec, records) if facets.shape(rec) else esc("Not on file")
+    rows.append(glance_row(facets.SHAPE, shape))
+    return f"""<section class="glance detail__glance" aria-labelledby="glance-title">
+  <h2 class="glance__title vh" id="glance-title">At a glance</h2>
+  <dl class="glance__facts">{"".join(rows)}</dl>
+</section>"""
+
+
+def planning_section(rec, records=None):
+    """Planning facts: walking, terrain, permits, unfinished sections and cautions."""
+    h = hike.table(rec)
+    rows = []
+    walking = facets.walking(rec)
+    if walking:
+        label = facets.WALKING_VALUES[walking]
+        if walking in facets.CROSS_COUNTRY:
+            label = list_anchor(records, "off-trail", label) or label
+        rows.append(fact(facets.WALKING, label))
     terrain = facets.terrain(rec)
     if terrain:
         names = Markup(", ".join(str(list_anchor(records, f"terrain-{t}", words.TERRAIN[t]) or esc(words.TERRAIN[t]))
                                  for t in terrain))
-        rows.append(glance_row(facets.TERRAIN, names, wide=True))
+        rows.append(fact(facets.TERRAIN, names))
     if h.get("permit"):
-        rows.append(glance_row(PERMITS, common.sentence(h["permit"]), wide=True))
-    country = " and ".join(words.COUNTRIES.get(c, c) for c in common.countries(rec))
-    where_value = Markup(f'{region_names(rec)}, {esc(country)}')
-    links = place_links(rec, place_infos)
-    if links:
-        where_value = Markup(f"{where_value}<br>{links}")
-    rows.append(glance_row(facets.WHERE, where_value, wide=True))
-    status = facets.gpx(rec)
-    if facets.gpx_here(rec):
-        text = facets.gpx_status_text(rec)
-        value = Markup(f'<a href="#download">{esc(text)}</a>') if rec["derived"].get("downloads") else text
-        note = common.partial_short_text(rec) if common.line_differs(rec) else ""
-    else:
-        value = Markup(f'<a href="#track">{esc(facets.gpx_status_text(rec))}</a>')
-        note = ""
-    rows.append(glance_row(facets.GPX, value, note, wide=True))
-    halves = [i for i, r in enumerate(rows) if 'glance__wide' not in r.split(">", 1)[0]]
-    if len(halves) % 2:  # an odd one out takes the full width rather than leave a gap beside it
-        i = halves[-1]
-        rows[i] = Markup(rows[i].replace("<div>", '<div class="glance__wide">', 1)
-                         .replace('<div class="glance__length">', '<div class="glance__wide glance__length">', 1))
-    caution = ""
-    if h.get("caution"):
-        caution = f'<p class="glance__warn"><strong>Know before you go.</strong> {common.rich(common.sentence(h["caution"]))}</p>'
-    unfinished = ""
-    if h.get("unfinished"):
-        unfinished = f'<p class="glance__warn"><strong>Not finished.</strong> {common.rich(common.sentence(h["unfinished"]))}</p>'
+        rows.append(fact(PERMITS, common.sentence(h["permit"])))
+    unfinished = (f'<p class="glance__warn"><strong>Not finished.</strong> {common.rich(common.sentence(h["unfinished"]))}</p>'
+                  if h.get("unfinished") else "")
+    caution = (f'<p class="glance__warn"><strong>Conditions and cautions.</strong> {common.rich(common.sentence(h["caution"]))}</p>'
+               if h.get("caution") else "")
     missing = [name for name, have in ((facets.TERRAIN, terrain),
-                                       (facets.WALKING, facets.walking(rec)),
+                                       (facets.WALKING, walking),
                                        (PERMITS, h.get("permit"))) if not have]
     pending = ""
     if missing:
         names = words.join_names([missing[0]] + [m.lower() for m in missing[1:]])
         verb = "is" if len(missing) == 1 and missing[0] != PERMITS else "are"
         pending = f'<p class="note">{esc(names)} {verb} not on file for this trail yet.</p>'
-    elev_caveat = elevation.coverage_caveat(elev) if elev else ""
-    elev_note = f'<p class="note">{esc(elev_caveat)}</p>' if elev_caveat else ""
-    # On a narrow screen only the first facts show (length and time first) and a button opens the
-    # rest (style.css, app.js); with no JavaScript every fact shows.
-    return f"""<section class="glance detail__glance" aria-labelledby="glance-title">
-  <h2 class="glance__title" id="glance-title">At a glance</h2>
-  <dl class="glance__facts">{"".join(rows)}</dl>
-  {unfinished}{caution}{elev_note}{pending}
-  <button class="glance__toggle js-only" type="button" aria-expanded="false" data-glance-toggle>All the facts</button>
+    if not rows and not unfinished and not caution and not pending:
+        return ""
+    return f"""<section class="guide__section planning" aria-labelledby="planning-title">
+  <h2 class="guide__heading" id="planning-title">Planning your hike</h2>
+  {facts(*rows)}{unfinished}{caution}{pending}
+</section>"""
+
+
+def geography_section(rec, place_infos=()):
+    """Where it goes: regions, start/end, places, elevation facts, map and elevation profile."""
+    h = hike.table(rec)
+    elev = elevation.get(rec)
+    country = " and ".join(words.COUNTRIES.get(c, c) for c in common.countries(rec))
+    where_value = Markup(f'{region_names(rec)}, {esc(country)}')
+    rows = [fact(facets.WHERE, where_value)]
+    ends = hike.ends(rec)
+    if ends:
+        label, text = ends
+        if isinstance(text, tuple):
+            rows.append(fact("Start", text[0]))
+            rows.append(fact("End", text[1]))
+        else:
+            rows.append(fact(label, text))
+    links = place_links(rec, place_infos)
+    if links:
+        rows.append(fact("Parks, ranges and wilderness areas", links))
+    if h.get("high_point") or h.get("high_point_m"):
+        value = Markup(esc(h.get("high_point", "")))
+        if h.get("high_point_m"):
+            value = Markup(f'{value}{"<br>" if h.get("high_point") else ""}{words.elevation(h["high_point_m"])}')
+        rows.append(fact("High point", value))
+    elif elev:
+        rows.append(fact("High point", words.elevation(elev["highest"]["m"]), elevation.COMPUTED_NOTE))
+    if elev:
+        low = elev["lowest"]
+        low_note = ("Sea level. " if elevation.is_sea_level(low) else "") + elevation.COMPUTED_NOTE
+        rows.append(fact("Low point", words.elevation(low["m"]), low_note))
+        climb = Markup(str(words.elevation(elev["ascent_m"])))
+        if elevation.show_descent(elev):
+            climb = Markup(f'{climb}<br>Descent: {words.elevation(elev["descent_m"])}')
+        climb_note = (elevation.COMPUTED_NOTE if facets.shape(rec) == "loop"
+                      else f"Computed from the track, {elevation.direction_words(elev)}.")
+        rows.append(fact("Climb", climb, climb_note))
+    has_track = common.has_line(rec)
+    sketch_points = hike.sketch_points(rec) if not has_track else []
+    map_html = map_figure(rec) if has_track else (sketch_figure(rec, with_notice=False) if sketch_points else "")
+    profile = elevation_figure(rec)
+    credit = map_credit(rec)
+    return f"""<section class="guide__section geography" aria-labelledby="geography-title">
+  <h2 class="guide__heading" id="geography-title">Where it goes</h2>
+  <div class="geography__grid{" geography__grid--with-map" if map_html else ""}">
+    <div class="geography__facts">{facts(*rows)}</div>
+    {map_html}
+  </div>
+  {profile}
+  {credit}
 </section>"""
 
 
@@ -946,11 +972,10 @@ def empty_frame(rec):
 </figure>"""
 
 
-def sketch_figure(rec):
+def sketch_figure(rec, with_notice=False):
     """A real map for a trail with no track whose start and end are on file (or a loop's one place):
     the base map fitted to those points, with each one marked and named. No line joins them and
-    nothing is drawn that could be read as the route. The notice about where to get a track sits
-    beside the map, not over it."""
+    nothing is drawn that could be read as the route."""
     points = hike.sketch_points(rec)
     box = hike.sketch_bbox(points, pad=True)
     bbox_attr = f' data-bbox="{",".join(str(v) for v in box)}"' if box else ""
@@ -967,12 +992,26 @@ def sketch_figure(rec):
     else:
         caption = ("Only the start and the end are shown. There is no track for this trail here, "
                    "and the site does not guess one.")
-    title, status, reason, rule, actions_html = _no_gpx_parts(rec)
-    rule_html = f'<p class="note">{esc(rule)}</p>' if rule else ""
-    reason_html = reason if isinstance(reason, Markup) else common.rich(reason)
+    notice_html = ""
+    if with_notice:
+        title, status, reason, rule, actions_html = _no_gpx_parts(rec)
+        rule_html = f'<p class="note">{esc(rule)}</p>' if rule else ""
+        reason_html = reason if isinstance(reason, Markup) else common.rich(reason)
+        notice_html = f"""
+  <div class="termini-notice">
+    <div class="map__message">
+      <p class="kicker">GPX: {esc(facets.gpx_status_text(rec))}</p>
+      <h2 id="noline-title">{esc(title)}</h2>
+      <p class="map__reason">{reason_html}</p>
+      {rule_html}
+      {actions_html}
+    </div>
+  </div>"""
     frame_attr, drawing = sketch_of(box, sketch.trail_features(rec["id"]), route_main=route)
     rid = esc(rec["id"])
-    return f"""<figure class="mapfig mapfig--detail mapfig--termini detail__map" id="track" data-map="sketch" data-src="/trails/{rid}/sketch.json" data-route="{"yes" if route else "no"}"{bbox_attr}{frame_attr} data-outdoor="{OUTDOOR_STYLE}">
+    id_attr = ' id="track"' if with_notice else ""
+    cls = "mapfig mapfig--detail mapfig--termini detail__map" if with_notice else "mapfig mapfig--detail mapfig--termini mapfig--termini-only detail__map"
+    return f"""<figure class="{cls}"{id_attr} data-map="sketch" data-src="/trails/{rid}/sketch.json" data-route="{"yes" if route else "no"}"{bbox_attr}{frame_attr} data-outdoor="{OUTDOOR_STYLE}">
   <div class="mapfig__frame">
     <span class="mapfig__corner mapfig__corner--nw" aria-hidden="true"></span>
     <div class="map" role="region" aria-label="Map of where the {esc(rec["name"])} starts and ends. No track is drawn." aria-describedby="termini-{rid}">
@@ -982,21 +1021,42 @@ def sketch_figure(rec):
       <p class="map__status" role="status">The map needs JavaScript. The ends of the trail are named beside it.</p>
     </div>
     <span class="mapfig__corner mapfig__corner--se" aria-hidden="true"></span>
-  </div>
-  <div class="termini-notice">
-    <div class="map__message">
-      <p class="kicker">GPX: {esc(facets.gpx_status_text(rec))}</p>
-      <h2 id="noline-title">{esc(title)}</h2>
-      <p class="map__reason">{reason_html}</p>
-      {rule_html}
-      {actions_html}
-    </div>
-  </div>
+  </div>{notice_html}
   <figcaption class="mapfig__caption mapfig__caption--termini">
     <ul class="termini-list" id="termini-{rid}" aria-label="Marked on the map">{items}</ul>
     <p>{caption}</p>
   </figcaption>
 </figure>"""
+
+
+def no_gpx_panel(rec):
+    """Single panel in Resources explaining GPX availability when no GPX is hosted here."""
+    title, status, reason, rule, actions_html = _no_gpx_parts(rec)
+    rule_html = f'<p class="note">{esc(rule)}</p>' if rule else ""
+    reason_html = reason if isinstance(reason, Markup) else common.rich(reason)
+    return f"""<section class="panel track-panel" id="track" aria-labelledby="noline-title">
+  <p class="panel__head">GPX: {esc(facets.gpx_status_text(rec))}</p>
+  <div class="panel__body">
+    <h3 class="track-panel__title" id="noline-title">{esc(title)}</h3>
+    <p class="map__reason">{reason_html}</p>
+    {rule_html}
+    {actions_html}
+  </div>
+</section>"""
+
+
+def resources_section(rec):
+    """Guides, GPX downloads (or where to get the route/track), and further links."""
+    has_downloads = bool(rec["derived"].get("downloads"))
+    track_part = downloads_panel(rec) if has_downloads else no_gpx_panel(rec)
+    parts = [track_part, guides_panel(rec), links_panel(rec)]
+    content = "".join(p for p in parts if p)
+    if not content:
+        return ""
+    return f"""<section class="guide__section resources" aria-labelledby="resources-title">
+  <h2 class="guide__heading" id="resources-title">Guides and resources</h2>
+  <div class="resources__body">{content}</div>
+</section>"""
 
 
 # Aside: downloads, guides, links --------------------------------------------
@@ -1884,26 +1944,20 @@ def onward(rec, records, place_infos=()):
 def render(rec, site, records=None, author_links=None, place_infos=()):
     """Return (title, description, body HTML, needs_map) for one trail.
     records: every trail, for the ways onward at the foot (left out when None).
-    place_infos: the places with a page (olt/places.py collect), linked in the
-    glance and the ways onward."""
+    place_infos: the places with a page (olt/places.py collect), linked in Geography
+    and the ways onward."""
     has_track = common.has_line(rec)
     sketch_points = hike.sketch_points(rec) if not has_track else []
     has_map = has_track or bool(sketch_points)
-    aside = downloads_panel(rec) + guides_panel(rec)
-    aside_html = (f'<aside class="detail__aside" aria-label="{"Downloads" if has_track else "Where to get the route"}">'
-                  f'{aside}</aside>') if aside else ""
-    profile = elevation_figure(rec)
-    side = f'<div class="detail__side">{glance(rec, records, place_infos)}{aside_html}{map_credit(rec)}</div>'
+    has_profile = bool(elevation.get(rec))
     body = f"""{page_head(rec, author_links)}
-<div class="container detail{"" if aside else " detail--no-aside"}{"" if has_map else " detail--no-map"}{" detail--with-profile" if profile else ""}">
-  {strip(rec)}
-  {map_figure(rec) if has_track else sketch_figure(rec) if sketch_points else empty_frame(rec)}
-  {side}
-  <div class="detail__text">{trail_text(rec)}</div>
-  {profile}
+<div class="container detail{"" if has_map else " detail--no-map"}{" detail--with-profile" if has_profile else ""}">
+  {glance(rec, records, place_infos)}
+  {planning_section(rec, records)}
+  {geography_section(rec, place_infos)}
+  {resources_section(rec)}
 </div>
 <div class="container trail-more">
-  {places_nav(rec, place_infos)}
   {onward(rec, records, place_infos)}
   {page_foot(rec, site)}
   {about_data(rec, site, author_links)}

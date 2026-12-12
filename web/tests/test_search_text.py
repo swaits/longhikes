@@ -370,12 +370,12 @@ class LinksTest(unittest.TestCase):
     def test_the_page_links_terrain_shape_time_and_length_to_their_lists(self):
         recs = [copy.deepcopy(r) for r in self.recs]
         rec = recs[0]
-        page = str(trail.glance(rec, recs))
+        page = str(trail.glance(rec, recs)) + str(trail.planning_section(rec, recs))
         shown = {lst.key for lst, _ in browse.shown(recs)}
         for key in ("terrain-desert", "loops"):
             if key in shown:
                 self.assertIn(f'href="{browse.path(browse.by_key(key))}"', page, key)
-        bare = str(trail.glance(rec))
+        bare = str(trail.glance(rec)) + str(trail.planning_section(rec))
         self.assertNotIn("/lists/", bare)
 
     def test_a_list_that_is_not_shown_is_not_linked(self):

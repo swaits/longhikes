@@ -109,10 +109,11 @@ class TrailPageTest(unittest.TestCase):
         self.assertIn("A long walk along the crest of the Example Range. It crosses three passes.", t)
         self.assertIn('href="https://trail.example/"', top)
         self.assertIn("Official site", t)
-        for want in ("Time 5 to 7 months", "Season March to October", "Example Peak",
-                     "6,644 ft 2,025 m", "Shape End to end. South Gate, Arizona to North Gate, Utah",
+        for want in ("Time 5 to 7 months", "Season March to October", "Shape End to end",
                      "Terrain Forest, Alpine", "Permits A permit is needed for the national park section.",
-                     "Not finished. Forty miles are still on roads."):
+                     "Not finished. Forty miles are still on roads.",
+                     "Start South Gate, Arizona", "End North Gate, Utah",
+                     "Example Peak", "6,644 ft 2,025 m"):
             self.assertIn(want, t, want)
         self.assertNotIn("Estimated from the length", t)  # a source states the time
         self.assertIn("Walking is not on file for this trail yet.", t)
@@ -149,7 +150,6 @@ class TrailPageTest(unittest.TestCase):
         self.assertIn("Confidence: high.", t)
         self.assertIn("This is the usual window, not a closure.", t)
         self.assertNotIn("People do walk", t)
-        self.assertIn("No source gives a season; the climate suggests about April to October.", t)
         self.assertNotIn("The usual season is", t)
         block = html.unescape(trail.hike_sources_block(rec))
         self.assertIn("Snow and mud last into March. Confidence: high. No page states a season.", block)
@@ -172,7 +172,8 @@ class TrailPageTest(unittest.TestCase):
         rec["hike"] = {"shape": "loop", "start": "Lake Camp", "days": [4, 6], "checked": "2026-11-13"}
         top = top_part(render(rec))
         t = text(top)
-        self.assertIn("Shape Loop. Starts and ends at Lake Camp", t)
+        self.assertIn("Shape Loop", t)
+        self.assertIn("Loop Starts and ends at Lake Camp", t)
         self.assertIn("Time 4 to 6 days", t)
         self.assertIn("Terrain, walking and permits are not on file for this trail yet.", t)
         for absent in ("Season March", "High point", "Terrain Alpine", "Permits", "Not finished", "Official site"):
@@ -207,11 +208,10 @@ class TrailPageTest(unittest.TestCase):
         self.assertIn("Time About 4 to 5 days Estimated from the length, at 12 to 19 mi 20 to 30 km a day.", t)
         self.assertIn("Terrain, walking and permits are not on file for this trail yet.", t)
         self.assertNotIn("Where the hiking facts come from", body)
-        # no track: the page says so plainly and points at the source
+        # no track: the page says so plainly once in Resources
         self.assertIn("No GPX here", t)
-        self.assertIn("GPX Not here", t)
-        self.assertIn('href="#track"', top)
-        self.assertIn('id="track"', top)
+        self.assertIn("GPX: Not here", t)
+        self.assertEqual(top.count('id="track"'), 1)
 
     def test_top_of_page_uses_plain_words(self):
         for hike_table in (None, FULL_HIKE):
@@ -245,10 +245,10 @@ class TrailPageTest(unittest.TestCase):
         self.assertLess(panel.index('<ul class="downloads">'), panel.index('class="credit"'))
         credit = top[top.index('<section class="map-credit"'):]
         self.assertIn("Track credit: Example Trail Association (CC BY 4.0).", credit)
-        # the partial warning above the buttons, and in the glance
+        # the partial warning above the buttons inside the download panel
         self.assertLess(panel.index("notice--partial"), panel.index('<ul class="downloads">'))
-        self.assertIn("Partial GPX to download here", top)
-        self.assertIn("Track measures 37.3 mi 60.0 km of 62 mi 100 km published", text(top))
+        self.assertIn("Partial track", text(panel))
+        self.assertIn("The track in the dataset measures 37.3 mi 60.0 km against a published 62 mi 100 km", text(panel))
 
     def test_report_a_problem_stays_in_view(self):
         top = top_part(render(sample_record("X Trail")))

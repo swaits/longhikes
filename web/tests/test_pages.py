@@ -197,14 +197,9 @@ class BuiltSiteTest(unittest.TestCase):
                 self.assertIn(f"{v['measured_km']:,.1f} km against a published", text)
                 self.assertIn(f"{rec['length_km']:,} km ({words.fmt_percent(v['difference_percent'])})", text)
                 self.assertIn(re.sub(r"\s+", " ", rec["source"]["length_gap_note"]), text, rec["id"])
-            short = rec["id"] in expected and rec["verification"]["difference_percent"] < 0
-            glance = page[page.index('<section class="glance'):page.index("</section>", page.index('<section class="glance'))]
-            self.assertEqual("Partial GPX to download here" in glance, short, rec["id"])
-            if rec["derived"]["has_line"]:
-                self.assertRegex(glance, r'<dt>GPX</dt><dd><a href="#download">(Partial )?GPX to download here</a>', rec["id"])
-                # the partial warning is in view, outside "About this data"
-                if rec["id"] in expected:
-                    self.assertLess(page.index("notice--partial"), page.index('<details class="about-data"'), rec["id"])
+            # the partial warning is in view inside #download, outside "About this data"
+            if rec["derived"]["has_line"] and rec["id"] in expected:
+                self.assertLess(page.index("notice--partial"), page.index('<details class="about-data"'), rec["id"])
         rows_seen = set()
         for path in html_files(OUT):
             with open(path, encoding="utf-8") as f:
@@ -315,10 +310,10 @@ class BuiltSiteTest(unittest.TestCase):
             page = self.pages[rec["id"]]
             if rec["derived"]["has_line"] or rec["derived"]["kind"] != "route":
                 continue
-            # The hatched frame, or the map of a trail drawn from its start and end.
-            start = re.search(r'<figure class="mapfig (?:mapfig--empty|[^"]*"[^>]* data-map="sketch")', page).start()
-            frame = page[start:page.index("</figure>", start)]
-            self.assertEqual(">All guides<" in frame, len(rec.get("guide", [])) > 1
+            # The single GPX notice in Resources (#track)
+            start = page.index('<section class="panel track-panel" id="track"')
+            panel = page[start:page.index("</section>", start)]
+            self.assertEqual(">All guides<" in panel, len(rec.get("guide", [])) > 1
                              and rec["route"]["line_policy"] == "open"
                              and any(g.get("access") == "free" for g in rec["guide"]), rec["id"])
 

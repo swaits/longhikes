@@ -66,8 +66,9 @@ def text(fragment):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment)))
 
 
-def glance_of(body):
-    return body[body.index('<section class="glance'):body.index("</section>", body.index('<section class="glance'))]
+def geography_of(body):
+    start = body.index('<div class="geography__facts">')
+    return body[start:body.index("</dl>", start)]
 
 
 def top_part(body):
@@ -76,7 +77,7 @@ def top_part(body):
 
 class GlanceTest(unittest.TestCase):
     def test_computed_rows_without_a_sourced_high_point(self):
-        t = text(glance_of(render(rec_with(elev()))))
+        t = text(geography_of(render(rec_with(elev()))))
         self.assertIn("High point 6,562 ft 2,000 m Computed from the track.", t)
         self.assertIn("Low point 1,640 ft 500 m Computed from the track.", t)
         # descent within a few percent of the climb is not shown
@@ -84,7 +85,7 @@ class GlanceTest(unittest.TestCase):
         self.assertNotIn("Descent", t)
 
     def test_descent_shown_when_it_differs(self):
-        t = text(glance_of(render(rec_with(elev(descent_m=1000)))))
+        t = text(geography_of(render(rec_with(elev(descent_m=1000)))))
         self.assertIn("Descent: 3,281 ft 1,000 m", t)
         self.assertIn("walking south to north", t)
         self.assertFalse(elevation.show_descent(elev(ascent_m=1000, descent_m=951)))
@@ -92,7 +93,7 @@ class GlanceTest(unittest.TestCase):
 
     def test_sourced_high_point_is_kept(self):
         rec = rec_with(elev(), {"high_point": "Example Peak", "high_point_m": 2025, "checked": "2026-11-13"})
-        t = text(glance_of(render(rec)))
+        t = text(geography_of(render(rec)))
         self.assertIn("High point Example Peak 6,644 ft 2,025 m", t)
         self.assertNotIn("2,000 m", t)  # the computed highest does not replace it
         # the computed low point and climb still appear, marked as computed
@@ -101,19 +102,19 @@ class GlanceTest(unittest.TestCase):
 
     def test_sourced_name_without_an_elevation_stays_as_it_was(self):
         rec = rec_with(elev(), {"high_point": "Example Peak", "checked": "2026-11-13"})
-        t = text(glance_of(render(rec)))
+        t = text(geography_of(render(rec)))
         self.assertIn("High point Example Peak", t)
         self.assertNotIn("2,000 m", t)
 
     def test_sea_level_low_point(self):
         data = elev(lowest={"m": 0, "lat": 43.0, "lon": -124.0})
-        t = text(glance_of(render(rec_with(data))))
+        t = text(geography_of(render(rec_with(data))))
         self.assertIn("Low point 0 ft 0 m Sea level. Computed from the track.", t)
         self.assertIn("low point of sea level", elevation.summary_sentence(data))
 
     def test_loop_climb_has_no_direction(self):
         rec = rec_with(elev(), {"shape": "loop", "checked": "2026-11-13"})
-        t = text(glance_of(render(rec)))
+        t = text(geography_of(render(rec)))
         self.assertIn("Climb 9,843 ft 3,000 m Computed from the track.", t)
         self.assertNotIn("walking south to north", text(top_part(render(rec))))
 
@@ -148,7 +149,7 @@ class CaveatTest(unittest.TestCase):
                 self.assertIn("No profile is drawn", text(body))
                 self.assertIn(f"{parts} in the elevation sampling", text(body))
                 # the figures are still there
-                self.assertIn("Climb 9,843 ft 3,000 m", text(glance_of(body)))
+                self.assertIn("Climb 9,843 ft 3,000 m", text(geography_of(body)))
 
 
 class ProfileTest(unittest.TestCase):

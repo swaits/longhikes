@@ -82,6 +82,9 @@
   /* Map colours, reused by the interface with the same meaning */
   --trail:       light-dark(#b3261e, #ff8466); /* a trail line; the primary action */
   --on-trail:    light-dark(#ffffff, #1b0d08);
+  --pine:        light-dark(#184137, #8bcf98); /* deep pine ink / rules */
+  --pine-fill:   light-dark(#184137, #23584b); /* pine action fill */
+  --on-pine:     #fff9ec;
   --route:       light-dark(#85542a, #dba772); /* person-defined routes; contours */
   --green:       light-dark(#2c6a3a, #8bcf98); /* open, within tolerance */
   --link:        light-dark(#1a5c8e, #8fc3ef); /* water blue */
@@ -1552,43 +1555,24 @@ html:not(.js) .list-head__arrow { display: none; }
   .titleblock--with-plate .titleblock__text > :first-child { grid-column: 2; grid-row: 1; align-self: center; }
 }
 
-/* Trail page body. Directly under the head: the map, the dominant thing, with At a glance beside it,
-   tops level. Under the map the reading column (the summary and "In brief"); under At a glance the
-   downloads and the credit. Then, across the page, the elevation profile. The map frame is a calm
-   landscape of the same shape on every trail page, the track fitted inside it; never taller than
-   the window. On a narrow screen: a strip of the key facts, the map, the facts, the words, the
-   downloads, the profile. */
+/* Trail page body: single editorial column (max 58rem) with character first,
+   then glance, planning, geography (facts beside map, elevation below), and resources. */
 .detail {
   display: grid;
-  gap: var(--space-5) var(--space-6);
+  gap: var(--space-6);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "strip" "map" "glance" "text" "aside" "profile";
+  max-inline-size: 58rem;
   align-items: start;
-  padding-block-start: var(--space-4);
+  padding-block-start: var(--space-5);
 }
-.trail-strip { grid-area: strip; }
-.detail__map { grid-area: map; min-inline-size: 0; }
-.detail__side { display: contents; }
-.detail__glance { grid-area: glance; min-inline-size: 0; }
-.detail__aside { grid-area: aside; min-inline-size: 0; }
-.detail__aside > * + * { margin-block-start: var(--space-5); }
-.detail__text { grid-area: text; min-inline-size: 0; }
-.detail__profile { grid-area: profile; min-inline-size: 0; }
+.detail__glance,
+.detail__map,
+.detail__profile,
+.guide__section { min-inline-size: 0; }
 .detail__main { min-inline-size: 0; }
 /* With no track the frame holds a notice: as tall as the notice needs, and never less than a calm frame. */
 .detail .map--empty { min-block-size: 18rem; }
 @media (min-width: 64rem) { .detail .map--empty { min-block-size: 26rem; } }
-@media (min-width: 64rem) {
-  .detail {
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: "map side" "text side" "profile profile";
-    row-gap: var(--space-6);
-  }
-  .trail-strip { display: none; }
-  .detail__side { display: grid; grid-area: side; gap: var(--space-5); align-content: start; min-inline-size: 0; }
-  .detail__side > * { grid-area: auto; }
-}
 
 /* The key facts in one line on a phone: length, time and where. */
 .trail-strip {
@@ -2032,62 +2016,90 @@ td .linklist a { font-weight: 400; }
 @media (min-width: 48rem) {
   .page-head .titleblock--with-plate { grid-template-columns: 6rem minmax(0, 1fr); }
 }
-/* The head of a trail page: the name on the left; the actions at the right on a wide screen, as wide
-   as the column of facts under them and level with the foot of the name; on a narrow one, a row
-   under the name. */
-.trail-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); }
-.trail-head > .breadcrumb { grid-column: 1 / -1; }
-.trail-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
-.trail-actions .button { min-block-size: 2.5rem; }
-@media (min-width: 64rem) {
-  .trail-head { grid-template-columns: minmax(0, 1fr) 22rem; align-items: end; }
-  .trail-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-block-start: 0; }
-  .trail-actions .button { justify-content: center; }
-  .trail-actions__gpx { grid-column: 1 / -1; }
+/* The head of a trail page: character first (kicker, large serif title, author/designation,
+   crest on the right), followed by the summary and utility actions (official info + save). */
+.page-head--trail { padding-block: var(--space-4) var(--space-5); }
+.trail-head { display: grid; grid-template-columns: minmax(0, 1fr); max-inline-size: 58rem; }
+.page-head--trail .titleblock { margin-block: var(--space-4) var(--space-4); gap: var(--space-4) var(--space-5); }
+.page-head--trail .titleblock h1 { font-size: var(--step-4); line-height: 1.05; letter-spacing: -0.015em; }
+.page-head--trail .titleblock--long h1 { font-size: var(--step-3); line-height: 1.1; }
+.page-head--trail .titleblock__text { gap: var(--space-2); }
+.page-head--trail .titleblock__sub { font-size: var(--step-1); }
+.titleblock__kicker {
+  color: var(--trail);
+  font: 600 var(--step--2)/1.3 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-@media (max-width: 39.99rem) {
-  .trail-actions { flex-wrap: wrap; }
-  .trail-actions .button { flex: 0 1 auto; min-inline-size: 0; padding-inline: var(--space-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* The GPX button says where the GPX is ("Not here, see the official site"): it wraps, on a line of its
-     own when it does not fit, and never cuts its words. */
-  .trail-actions .trail-actions__gpx { flex: 1 1 auto; white-space: normal; overflow: visible; text-overflow: clip; text-align: center; line-height: 1.25; }
+.titleblock__place { color: var(--ink-2); font-weight: 500; text-transform: none; letter-spacing: 0.02em; }
+.page-head--trail .titleblock--with-plate { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+@media (min-width: 48rem) {
+  .page-head--trail .titleblock--with-plate { grid-template-columns: minmax(0, 1fr) 9.5rem; }
 }
-/* Under the map: the summary in full, the "In brief" paragraph, the date of the last check (small
-   print), and the other pages about the trail. */
-.trail-text { max-inline-size: 42rem; }
-.trail-summary { font-size: var(--step-1); line-height: 1.5; text-wrap: pretty; }
-.trail-brief { margin-block-start: var(--space-4); line-height: 1.6; text-wrap: pretty; }
+@media (max-width: 35rem) {
+  .page-head--trail .titleblock--with-plate {
+    grid-template-columns: minmax(0, 1fr) 4.75rem;
+    row-gap: var(--space-2);
+  }
+  .page-head--trail .titleblock--with-plate .titleblock__text { display: contents; }
+  .page-head--trail .titleblock--with-plate .plate { grid-column: 2; grid-row: 1; justify-self: end; }
+  .page-head--trail .titleblock--with-plate .titleblock__text > * { grid-column: 1 / -1; }
+  .page-head--trail .titleblock--with-plate .titleblock__text > :first-child { grid-column: 1; grid-row: 1; align-self: center; }
+}
+
+.trail-summary {
+  max-inline-size: var(--measure);
+  font-family: var(--font-serif);
+  font-size: clamp(1.125rem, 1.3vw + 0.8rem, 1.3125rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.trail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-start: var(--space-4); }
+.trail-actions .button { min-block-size: 2.625rem; }
+.trail-actions .button--primary {
+  background: var(--pine-fill);
+  border-color: var(--pine-fill);
+  color: var(--on-pine);
+}
+.trail-actions .button--primary:hover {
+  background: color-mix(in srgb, var(--pine-fill) 86%, var(--ink));
+}
 .trail-checked { margin-block-start: var(--space-3); color: var(--ink-3); font: 400 var(--step--2)/1.4 var(--font-sans); letter-spacing: 0.02em; }
-.detail__text .morelinks { max-inline-size: 42rem; margin-block-start: var(--space-6); }
-/* The map's credit, small print under the downloads. */
+.trail-text { max-inline-size: 42rem; }
+.trail-brief { margin-block-start: var(--space-4); line-height: 1.6; text-wrap: pretty; }
+/* The map's credit, under the map and elevation profile. */
 .map-credit { color: var(--ink-2); font: 400 var(--step--2)/1.5 var(--font-sans); }
 .map-credit > * + * { margin-block-start: var(--space-2); }
 .map-credit__title { color: var(--ink-2); font: 600 var(--step--2)/1.3 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
 .map-credit a { overflow-wrap: anywhere; }
 
-/* At a glance: the hiker's facts, a legend box like the panels */
-.glance { border: 1px solid var(--ink); background: var(--surface); }
-.glance__title {
-  padding: var(--space-2) var(--space-4);
-  background: var(--ink);
-  color: var(--paper);
-  font: 600 var(--step--1)/1.3 var(--font-sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
+/* At a glance: 4 headline facts (length, time, season, shape), 2x2 on phone, 4 columns on desktop. */
+.glance { border-block: 1px solid var(--pine); padding-block: var(--space-4); }
 .glance__facts {
   --len-size: var(--step-2);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--space-4);
-  padding: var(--space-1) var(--space-4) var(--space-3);
+  gap: var(--space-4);
 }
-.glance__facts > div { padding-block: var(--space-3); border-block-start: 1px dotted var(--rule-strong); min-inline-size: 0; }
-.glance__facts > div:first-child,
-.glance__facts > div:nth-child(2):not(.glance__wide) { border-block-start: 0; }
-.glance__wide { grid-column: 1 / -1; }
-.glance__facts > .glance__wide:first-child + div { border-block-start: 1px dotted var(--rule-strong); }
-.glance__facts > .glance__wide:first-child + div:not(.glance__wide) + div:not(.glance__wide) { border-block-start: 1px dotted var(--rule-strong); }
+.glance__facts > div { min-inline-size: 0; }
+.glance__facts > div:nth-child(n+3) {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px dotted var(--rule-strong);
+}
+@media (min-width: 48rem) {
+  .glance__facts {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.15fr) minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: var(--space-4) var(--space-5);
+  }
+  .glance__facts > div:nth-child(n+3) {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  .glance__facts > div + div {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 1px dotted var(--rule-strong);
+  }
+}
 /* The length leads, large; a built or whole-system figure is one quiet line each under it. */
 .glance__length { --len-size: var(--step-3); }
 .glance__length .len--stack { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
@@ -2103,30 +2115,62 @@ td .linklist a { font-weight: 400; }
 .glance dd small { display: block; margin-block-start: var(--space-1); color: var(--ink-2); font: 400 var(--step--1)/1.4 var(--font-sans); }
 .glance__to { color: var(--ink-2); }
 .glance__warn {
-  margin: 0 var(--space-4) var(--space-4);
-  padding: var(--space-2) var(--space-3);
+  margin: var(--space-4) 0 0;
+  max-inline-size: var(--measure);
+  padding: var(--space-3) var(--space-4);
   background: var(--highlight);
-  border-inline-start: 3px solid var(--route);
-  font: 400 var(--step--1)/1.45 var(--font-sans);
+  border-inline-start: 3px solid var(--trail);
+  font: 400 var(--step-0)/1.5 var(--font-serif);
 }
-.glance > .note { padding: 0 var(--space-4) var(--space-4); }
-/* Below the two-column page the panel shows its first facts, so the map is on the first screen;
-   a button opens the rest. Without JavaScript every fact shows and the button is not offered. */
-.glance__toggle { display: none; }
-/* The place links also stand alone at the foot of the page on a narrow screen, where the glance
-   keeps the Where row behind its button; on a wide one the glance shows them. */
-.trail-places { display: none; margin-block-start: 0; margin-block-end: var(--space-6); }
-@media (max-width: 63.99rem) {
-  html.js .trail-places { display: block; }
-  html.js .glance:not([data-all]) .glance__facts > div:nth-child(n+5),
-  html.js .glance:not([data-all]) > .note { display: none; }
-  html.js .glance__toggle {
-    display: block; inline-size: 100%; min-block-size: 2.75rem; padding: var(--space-2) var(--space-4);
-    border: 0; border-block-start: 1px solid var(--rule-strong); background: var(--sunken); color: var(--link);
-    font: 600 var(--step--1)/1.3 var(--font-sans); text-align: start; cursor: pointer;
+
+/* Trail guide sections: Planning, Where it goes, Guides and resources */
+.guide__heading {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  padding-block-end: var(--space-2);
+  margin-block-end: var(--space-4);
+  border-block-end: 1px solid var(--pine);
+}
+.planning .facts { max-inline-size: var(--measure); }
+.planning .facts dd { font: 400 var(--step-0)/1.55 var(--font-serif); }
+.planning > .note { margin-block-start: var(--space-4); max-inline-size: var(--measure); }
+
+.geography__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.geography__facts { min-inline-size: 0; max-inline-size: var(--measure); }
+@media (min-width: 56rem) {
+  .geography__grid--with-map {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-6);
   }
-  .glance__toggle:hover { background: var(--paper); }
+  .geography__grid--with-map .facts > div {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+  }
 }
+.geography > .elev,
+.geography > .map-credit { margin-block-start: var(--space-5); }
+.mapfig--termini-only { display: block; --map-ratio: 4 / 3; }
+@media (min-width: 48rem) { .mapfig--termini-only { --map-ratio: 3 / 2; } }
+.mapfig--termini-only .map { aspect-ratio: var(--map-ratio); block-size: auto; }
+
+.resources__body { display: grid; gap: var(--space-5); }
+.guide__section .panel__head { background: var(--pine-fill); color: var(--on-pine); }
+.trail-more .onward > h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--pine);
+}
+.track-panel__title { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.2; }
+.track-panel .map__reason { max-inline-size: var(--measure); line-height: 1.55; }
+.track-panel .cluster { margin-block-start: var(--space-3); }
+.resources .morelinks { margin-block-start: 0; max-inline-size: var(--measure); }
 
 /* Elevation profile: a legend box like the glance, the line drawn as SVG */
 .elev { border: 1px solid var(--ink); background: var(--surface); }
@@ -2157,7 +2201,7 @@ td .linklist a { font-weight: 400; }
 :root[data-units="km"] .elev-profile .len__mi { display: none; }
 
 /* Below the hiker's part: the plain foot line, then "About this data" */
-.trail-more { padding-block: var(--space-6) var(--space-7); }
+.trail-more { max-inline-size: 58rem; padding-block: var(--space-6) var(--space-7); }
 .page-foot {
   max-inline-size: var(--measure);
   margin-block-end: var(--space-5);

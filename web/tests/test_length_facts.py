@@ -58,7 +58,7 @@ class GlanceTest(unittest.TestCase):
         # a line of its own across the whole panel
         self.assertIn('<span class="glance__aside">Whole system', row)
         body = top_part(render(florida()))
-        self.assertIn('<div class="glance__wide glance__length"><dt>Length</dt>', body)
+        self.assertIn('<div class="glance__length"><dt>Length</dt>', body)
 
     def test_the_built_figure_sits_beneath_the_length(self):
         row = glance_length(unfinished())

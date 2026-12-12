@@ -49,13 +49,19 @@ def sources():
 
 
 def make_thumb(src, dst, box=(MAX_SIDE, MAX_SIDE)):
-    """Write one thumbnail with ImageMagick, then optimise it when optipng is present."""
+    """Write one thumbnail with ImageMagick, then optimise it when optipng is present.
+
+    Empty transparent padding around an emblem is trimmed before fitting into `box`,
+    without touching opaque pixels (including intentional white grounds).
+    """
+    trim = ["-background", "none", "-alpha", "set", "-alpha", "background",
+            "-bordercolor", "none", "-border", "1", "-trim", "+repage"]
     if src.endswith(".svg"):
         # Drawn at 384 dpi (so the drawing is larger than the thumbnail), then fitted.
         cmd = ["magick", "-background", "none", "-density", "384", src, "-strip",
-               "-resize", f"{box[0]}x{box[1]}>", "PNG32:" + dst]
+               *trim, "-resize", f"{box[0]}x{box[1]}>", "PNG32:" + dst]
     else:
-        cmd = ["magick", src, "-strip", "-resize", f"{box[0]}x{box[1]}>", "PNG32:" + dst]
+        cmd = ["magick", src, "-strip", *trim, "-resize", f"{box[0]}x{box[1]}>", "PNG32:" + dst]
     try:
         subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     except subprocess.CalledProcessError as e:

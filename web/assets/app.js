@@ -2558,6 +2558,25 @@
   if (finder) initFinder(finder);
   initSortableLists();
 
+  /* 3c. Row density choice: Field guide (default), Quick scan, With notes. */
+  document.querySelectorAll('.row-density').forEach(function (bar) {
+    var root = bar.closest('.results');
+    if (!root) return;
+    var buttons = bar.querySelectorAll('[data-density-choice]');
+    function setDensity(mode) {
+      if (mode === 'scan' || mode === 'notes') root.dataset.density = mode;
+      else delete root.dataset.density;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.densityChoice === mode ? 'true' : 'false');
+      });
+    }
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setDensity(btn.dataset.densityChoice);
+      });
+    });
+  });
+
   /* 3b. A trail page's At a glance panel on a narrow screen: the button opens the rest of the facts. */
   document.querySelectorAll('[data-glance-toggle]').forEach(function (button) {
     var panel = button.closest('.glance');

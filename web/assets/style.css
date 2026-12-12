@@ -70,26 +70,26 @@
   color-scheme: light dark;
 
   /* Paper and ink */
-  --paper:       light-dark(#f6f2e8, #111613);
-  --surface:     light-dark(#fffdf7, #171e1a);
-  --sunken:      light-dark(#ece6d6, #0b0f0d);
-  --ink:         light-dark(#1d2420, #ece5d3);
-  --ink-2:       light-dark(#48504a, #c3bba7);
-  --ink-3:       light-dark(#5d645d, #a39d8c);
-  --rule:        light-dark(#d9d0bc, #2c3630);
-  --rule-strong: light-dark(#8a8170, #6f7b71);
+  --paper:       light-dark(#fbf6e9, #111715);
+  --surface:     light-dark(#fffdf7, #17201d);
+  --sunken:      light-dark(#f2ecdc, #0b100e);
+  --ink:         light-dark(#153e35, #fbf6e9);
+  --ink-2:       light-dark(#3f574f, #c8c4b4);
+  --ink-3:       light-dark(#4f625a, #a3a192);
+  --rule:        light-dark(#d9d2c0, #2a3631);
+  --rule-strong: light-dark(#82877a, #6b7a73);
 
   /* Map colours, reused by the interface with the same meaning */
-  --trail:       light-dark(#b3261e, #ff8466); /* a trail line; the primary action */
-  --on-trail:    light-dark(#ffffff, #1b0d08);
+  --trail:       light-dark(#a23b1b, #ff995a); /* a trail line; the primary action */
+  --on-trail:    light-dark(#ffffff, #18110c);
   --route:       light-dark(#85542a, #dba772); /* person-defined routes; contours */
-  --green:       light-dark(#2c6a3a, #8bcf98); /* open, within tolerance */
+  --green:       light-dark(#266435, #8bcf98); /* open, within tolerance */
   --link:        light-dark(#1a5c8e, #8fc3ef); /* water blue */
   --focus:       light-dark(#1a5c8e, #8fc3ef);
-  --casing:      light-dark(#ffffff, #0b0f0d); /* halo under map lines */
-  --hatch:       light-dark(#cbbfa6, #3b4740); /* "no line" hatching */
-  --plate:       light-dark(#fbf8f0, #e6e0d2); /* logos are drawn for light grounds */
-  --highlight:   light-dark(#f3e3c4, #2a2a1c);
+  --casing:      light-dark(#ffffff, #0b100e); /* halo under map lines */
+  --hatch:       light-dark(#cec5af, #394640); /* "no line" hatching */
+  --plate:       light-dark(#fcf9f2, #e8e2d4); /* logos are drawn for light grounds */
+  --highlight:   light-dark(#f6e4c1, #2c291d);
 
   /* Type */
   --font-serif: "Source Serif 4", "Source Serif Pro", Georgia, Cambria, "Times New Roman", serif;
@@ -147,8 +147,9 @@ body {
 h1, h2, h3, h4 {
   margin: 0;
   font-family: var(--font-serif);
-  font-weight: 600;
-  line-height: 1.15;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -240,8 +241,7 @@ code.raw {
   position: relative;
   z-index: 20;
   background: var(--paper);
-  border-block-start: 4px solid var(--trail);
-  border-block-end: 3px double var(--rule-strong);
+  border-block-end: 1px solid var(--rule);
 }
 .site-header__inner {
   display: grid;
@@ -249,7 +249,7 @@ code.raw {
   grid-template-areas: "mark prefs" "nav nav";
   align-items: center;
   column-gap: var(--space-4);
-  padding-block-start: var(--space-2);
+  padding-block-start: var(--space-3);
 }
 .site-header .wordmark { grid-area: mark; justify-self: start; }
 .site-nav { grid-area: nav; margin-block-start: var(--space-2); border-block-start: 1px solid var(--rule); }
@@ -262,6 +262,7 @@ code.raw {
   .site-header__inner { column-gap: var(--space-3); }
   .site-header .wordmark { gap: var(--space-2); font-size: 1.1875rem; }
   .site-header .wordmark__mark { inline-size: 1.5rem; block-size: 1.5rem; }
+  .site-header .wordmark__lockup { inline-size: 8.25rem; }
 }
 /* Without JavaScript there are no switches: the name sits alone on its row. */
 html:not(.js) .site-header__inner { grid-template-areas: "mark mark" "nav nav"; }
@@ -270,9 +271,10 @@ html:not(.js) .site-header__inner { grid-template-areas: "mark mark" "nav nav"; 
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "mark nav prefs";
     column-gap: var(--space-5);
-    padding-block: var(--space-3);
+    padding-block: var(--space-4);
   }
   html:not(.js) .site-header__inner { grid-template-areas: "mark nav nav"; }
+  .site-header .wordmark__lockup { inline-size: 11rem; }
   .site-nav { justify-self: end; margin-block-start: 0; border-block-start: 0; }
   .prefs { padding-inline-start: var(--space-5); border-inline-start: 1px solid var(--rule); }
 }
@@ -282,20 +284,30 @@ html:not(.js) .site-header__inner { grid-template-areas: "mark mark" "nav nav"; 
   align-items: center;
   gap: var(--space-3);
   color: var(--ink);
-  font: 650 1.4375rem/1 var(--font-serif);
-  letter-spacing: -0.015em;
+  font: 700 1.4375rem/1 var(--font-serif);
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 .wordmark:hover { text-decoration: none; }
-/* The mark: a mountain with a trail up it, the same file as the tab icon. */
+/* The mark: the Switchback crest and Fraunces lockup, swapped cleanly for dark mode. */
 .wordmark__mark { inline-size: 1.75rem; block-size: 1.75rem; }
+.wordmark__lockup { display: block; inline-size: 9.5rem; block-size: auto; }
+.wordmark__lockup--dark { display: none; }
+:root[data-theme="dark"] .wordmark__lockup--light { display: none; }
+:root[data-theme="dark"] .wordmark__lockup--dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wordmark__lockup--light { display: none; }
+  :root:not([data-theme="light"]) .wordmark__lockup--dark { display: block; }
+}
 
 .nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); padding: 0; list-style: none; }
 @media (max-width: 30rem) { .nav { column-gap: var(--space-4); } }
+@media (max-width: 23.5rem) { .nav { column-gap: var(--space-3); } }
 /* Five items now: between the narrow and the full header the gaps close up, so the links keep one
    row beside the name and the switches. */
 @media (min-width: 50rem) and (max-width: 63.99rem) {
   .site-header__inner { column-gap: var(--space-4); }
+  .site-header .wordmark__lockup { inline-size: 10rem; }
   .nav { column-gap: var(--space-4); }
   .prefs { padding-inline-start: var(--space-4); }
 }
@@ -446,7 +458,7 @@ html:not(.js) .js-only { display: none !important; }
 .site-footer {
   margin-block-start: var(--space-8);
   background: var(--sunken);
-  border-block-start: 3px double var(--rule-strong);
+  border-block-start: 1px solid var(--rule);
   font: 400 var(--step--1)/1.5 var(--font-sans);
   color: var(--ink-2);
 }
@@ -467,6 +479,7 @@ html:not(.js) .js-only { display: none !important; }
 .site-footer li + li { margin-block-start: var(--space-1); }
 .site-footer__about { grid-column: span 2; max-inline-size: 34rem; }
 .site-footer .wordmark { font-size: var(--step-1); }
+.site-footer .wordmark__lockup { inline-size: 9.5rem; }
 .site-footer__about > * + * { margin-block-start: var(--space-3); }
 .site-footer__base {
   padding-block: var(--space-4);
@@ -1006,7 +1019,7 @@ html.js .termini-list { position: absolute; inline-size: 1px; block-size: 1px; o
   pointer-events: none;
 }
 .hero__inner { position: relative; display: grid; gap: var(--space-5); }
-.hero h1 { max-inline-size: 28ch; font-size: var(--step-4); font-weight: 600; letter-spacing: -0.015em; }
+.hero h1 { max-inline-size: 28ch; font-size: var(--step-4); font-weight: 700; letter-spacing: -0.02em; }
 .hero__lede { max-inline-size: 40rem; font-size: var(--step-1); line-height: 1.5; }
 .hero--home h1 { max-inline-size: none; font-size: var(--step-3); line-height: 1.15; }
 .hero--home .hero__lede { color: var(--ink-2); font-size: var(--step-0); max-inline-size: none; }
@@ -1036,7 +1049,7 @@ html.js .termini-list { position: absolute; inline-size: 1px; block-size: 1px; o
   pointer-events: none;
 }
 .intro__inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.intro h1 { max-inline-size: 30ch; font-size: var(--step-3); font-weight: 600; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+.intro h1 { max-inline-size: 30ch; font-size: var(--step-3); font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 .intro__lede { max-inline-size: 40rem; color: var(--ink-2); font-size: var(--step-1); line-height: 1.45; text-wrap: pretty; }
 @media (max-width: 39.99rem) {
   .intro { padding-block: var(--space-4) var(--space-3); }
@@ -1325,7 +1338,7 @@ html:not(.js) .list-head__arrow { display: none; }
 .entry__plate { grid-area: plate; align-self: start; }
 .entry__body { grid-area: body; display: grid; gap: var(--space-1); align-content: start; min-inline-size: 0; }
 .entry__kicker { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.entry__name { font-size: var(--step-1); font-weight: 600; line-height: 1.2; }
+.entry__name { font-size: var(--step-1); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
 .entry__name a { color: var(--ink); text-decoration-color: var(--rule-strong); }
 .entry__name a:hover { text-decoration-color: var(--trail); }
 .entry__abbr {
@@ -1537,7 +1550,7 @@ html:not(.js) .list-head__arrow { display: none; }
 .titleblock--with-plate { grid-template-columns: 5.5rem minmax(0, 1fr); }
 .titleblock .plate { aspect-ratio: 8 / 7; padding: 0.5rem; }
 .titleblock__text { display: grid; gap: var(--space-2); min-inline-size: 0; }
-.titleblock h1 { font-size: var(--step-4); letter-spacing: -0.015em; }
+.titleblock h1 { font-size: var(--step-4); letter-spacing: -0.02em; }
 .titleblock__abbr { color: var(--ink-3); font: 500 0.42em var(--font-mono); letter-spacing: 0.02em; vertical-align: 0.35em; white-space: nowrap; }
 .titleblock__sub { color: var(--ink-2); font-size: var(--step-1); }
 @media (min-width: 48rem) {
@@ -2566,4 +2579,8 @@ html:not(.js) .saved-body { display: none; }
   main a[href^="http"]:has(img)::after, main a[href^="http"].vh::after { content: none; }
   figure, .block, .panel, .entry, tr { break-inside: avoid; }
   h1, h2, h3 { break-after: avoid; }
+  :root[data-theme="dark"] .wordmark__lockup--light,
+  :root:not([data-theme="light"]) .wordmark__lockup--light { display: block; }
+  :root[data-theme="dark"] .wordmark__lockup--dark,
+  :root:not([data-theme="light"]) .wordmark__lockup--dark { display: none; }
 }

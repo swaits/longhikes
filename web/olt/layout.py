@@ -113,6 +113,21 @@ def prefs():
     </div>""")
 
 
+def wordmark(site):
+    """The site's brand link: the approved A2 lockup (light and dark) for Long Hikes,
+    or the crest with the configured name when another site name is given."""
+    if site.name == "Long Hikes":
+        return Markup(
+            '<a class="wordmark wordmark--lockup" href="/">'
+            '<img class="wordmark__lockup wordmark__lockup--light" src="/assets/lockup.svg" alt="" width="178" height="36">'
+            '<img class="wordmark__lockup wordmark__lockup--dark" src="/assets/lockup-reverse.svg" alt="" width="178" height="36">'
+            f'<span class="vh">{esc(site.name)}</span></a>'
+        )
+    return Markup(
+        f'<a class="wordmark" href="/"><img class="wordmark__mark" src="/assets/crest.svg" alt="" width="28" height="28">{esc(site.name)}</a>'
+    )
+
+
 def header(path, site):
     items = "".join(
         f'<li><a href="{esc(href)}"{attrs(aria_current="page" if path == href else ("true" if _current(path, href) else None))}>'
@@ -125,7 +140,7 @@ def header(path, site):
               f'<span class="nav__count" data-saved-count hidden></span></a></li>')
     return Markup(f"""<header class="site-header">
   <div class="container site-header__inner">
-    <a class="wordmark" href="/"><img class="wordmark__mark" src="/assets/favicon.svg" alt="" width="28" height="28">{esc(site.name)}</a>
+    {wordmark(site)}
     <nav class="site-nav" aria-label="Main"><ul class="nav">{items}</ul></nav>
     {prefs()}
   </div>
@@ -141,7 +156,7 @@ def footer(site):
     return Markup(f"""<footer class="site-footer">
   <div class="container site-footer__grid">
     <div class="site-footer__about">
-      <a class="wordmark" href="/"><img class="wordmark__mark" src="/assets/favicon.svg" alt="" width="28" height="28">{esc(site.name)}</a>
+      {wordmark(site)}
       <p>Not for navigation: tracks vary in quality, some trails are unfinished, and some have no GPX here. Check a trail&rsquo;s own maps before you go.</p>
       <p>The trail data is public domain (CC0-1.0). Each track keeps the terms of its source, named on its page. Tracks from OpenStreetMap are &copy;&nbsp;OpenStreetMap contributors, under the ODbL. Logos belong to their holders and are shown only to identify each trail.</p>
     </div>

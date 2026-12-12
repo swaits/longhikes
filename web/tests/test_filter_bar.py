@@ -465,5 +465,38 @@ process.stdout.write(JSON.stringify(input.rows.filter(function (d) { return Face
             self.assertEqual(c["month"][str(month)], want)
 
 
+class HomeFinderControlsTest(unittest.TestCase):
+    """Home page finder preserves all 9 facets and adds removable active filter chips."""
+
+    def test_home_finder_exposes_all_nine_facets_across_primary_time_and_all_filters(self):
+        recs = Pages.recs()
+        form = home.finder_form(recs, home_layout=True)
+        for facet in ("where", "month", "time", "length", "kind", "terrain", "walking", "shape", "gpx"):
+            self.assertIn(f'data-facet="{facet}"', form, facet)
+        panels_at = form.index('id="filters-panels"')
+        self.assertLess(form.index('data-facet="where"'), panels_at)
+        self.assertLess(form.index('data-facet="month"'), panels_at)
+        self.assertLess(form.index('data-facet="time"'), panels_at)
+        for facet in ("length", "kind", "terrain", "walking", "shape", "gpx"):
+            self.assertGreater(form.index(f'data-facet="{facet}"'), panels_at, facet)
+        self.assertIn('id="active"', form)
+        self.assertIn('class="filters__chips"', form)
+
+    def test_non_home_finder_still_uses_bar_and_more_panel(self):
+        recs = Pages.recs()
+        form = home.finder_form(recs)
+        self.assertNotIn("hero--finder", form)
+        self.assertNotIn("filters--home", form)
+        self.assertIn('class="filters__bar"', form)
+        self.assertIn('class="filters__more"', form)
+        self.assertNotIn('id="active"', form)
+
+    def test_script_supports_active_chips_and_panel_scoped_counts(self):
+        js = read(WEB, "assets", "app.js")
+        for needle in ("form.querySelector('.filters__chips')", "function chipLabel(", "function renderChips()",
+                       "var inPanel = function (f)", "form.classList.contains('filters--home')"):
+            self.assertIn(needle, js, needle)
+
+
 if __name__ == "__main__":
     unittest.main()

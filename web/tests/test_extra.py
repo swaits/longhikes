@@ -220,21 +220,19 @@ class ExtraPagesTest(unittest.TestCase):
 
     def test_home_finder_layout(self):
         doc = read_out("index.html")
-        form = doc[doc.index('<form class="filters"'):doc.index("</form>")]
-        self.assertIn('<details class="filters__more">', form)
-        self.assertNotIn("filters__more\" open", form)
+        form = doc[doc.index('<form class="filters filters--home"'):doc.index("</form>")]
         self.assertIn("No trails match these filters.", doc)
-        more = form[form.index('<details class="filters__more">'):]
-        first = form[:form.index('<details class="filters__more">')]
-        # the first-rank filters in view, Walking, Shape and GPX behind "More"
-        for name in ("q", "where", "min", "max", "time", "kind"):
-            self.assertIn(f'name="{name}"', first, name)
-        for name in ("gpx",):
-            self.assertIn(f'name="{name}"', more, name)
-        for name, key in (("month", "season"), ("terrain", "terrain")):
-            self.assertEqual(f'name="{name}"' in first, facets.offered(self.records, key), name)
-        for name, key in (("walking", "walking"), ("shape", "shape")):
-            self.assertEqual(f'name="{name}"' in more, facets.offered(self.records, key), name)
+        panels = form[form.index('id="filters-panels"'):]
+        visible = form[:form.index('id="filters-panels"')]
+        # search on the hero, Region and Month side by side, and Time pills always visible above All filters
+        for name in ("q", "where", "time"):
+            self.assertIn(f'name="{name}"', visible, name)
+        self.assertEqual('name="month"' in visible, facets.offered(self.records, "season"))
+        for name in ("min", "max", "kind", "gpx"):
+            self.assertIn(f'name="{name}"', panels, name)
+        for name, key in (("terrain", "terrain"), ("walking", "walking"), ("shape", "shape")):
+            self.assertEqual(f'name="{name}"' in panels, facets.offered(self.records, key), name)
+        self.assertIn('id="active"', form)
         # no dataset filters
         for name in ("tier", "policy", "designated", "line", "country", "region"):
             self.assertNotIn(f'name="{name}"', form, name)

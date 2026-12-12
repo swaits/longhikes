@@ -2065,6 +2065,7 @@
     var empty = resultsRoot.querySelector('.empty-state');
     var seasonAlways = resultsRoot.hasAttribute('data-season-shown');
     var active = form.querySelector('.filters__active');
+    var chipsBox = form.querySelector('.filters__chips');
     var lenHint = document.getElementById('len-hint');
     var listHead = resultsRoot.querySelector('.list-head');
     var el = form.elements;
@@ -2411,7 +2412,45 @@
         if (!field.hidden) shown += 1;
       });
       if (more) more.hidden = !Array.prototype.some.call(more.querySelectorAll('[data-facet]'), function (f) { return !f.hidden; });
-      if (none) none.hidden = shown > 0;
+      if (none) none.hidden = panels ? Array.prototype.some.call(panels.querySelectorAll('[data-facet]'), function (f) { return !f.hidden; }) : shown > 0;
+    }
+
+    function chipLabel(input) {
+      if (input.tagName === 'SELECT') {
+        var m = /^(\d+(?:\.\d+)?)(mi|km)$/.exec(input.value || '');
+        var val = m ? fmt.format(Number(m[1])) + ' ' + m[2] : input.value;
+        return (input.name === 'min' ? 'From ' : 'Up to ') + val;
+      }
+      var span = input.nextElementSibling;
+      if (input.name === 'kind') return (span && span.dataset.label) ? span.dataset.label : input.value;
+      if (!span) return input.value;
+      return Array.prototype.filter.call(span.childNodes, function (n) { return n.nodeType === 3; })
+        .map(function (n) { return n.textContent; }).join('').trim() || input.value;
+    }
+
+    function renderChips() {
+      if (!chipsBox) return;
+      chipsBox.replaceChildren();
+      form.querySelectorAll('.filters__advanced input:checked, .filters__advanced select').forEach(function (input) {
+        if (!input.value) return;
+        var label = chipLabel(input);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label + ' ×';
+        b.setAttribute('aria-label', 'Remove ' + label);
+        b.addEventListener('click', function () {
+          var idx = Array.prototype.indexOf.call(chipsBox.children, b);
+          if (input.name === 'kind') {
+            var def = form.querySelector('input[name="kind"][value=""]');
+            if (def) def.checked = true;
+          } else if (input.tagName === 'SELECT') input.value = '';
+          else input.checked = false;
+          apply(true);
+          var next = chipsBox.children[idx] || chipsBox.children[idx - 1] || toggle;
+          if (next) next.focus({ preventScroll: true });
+        });
+        chipsBox.appendChild(b);
+      });
     }
 
     /* With words typed, every row is marked with how well it matches them (data-match: 0 name,
@@ -2492,7 +2531,18 @@
       if (active) active.textContent = n ? n + ' on' : '';
       var all = (s.where ? 1 : 0) + (s.min ? 1 : 0) + (s.max !== Infinity ? 1 : 0) + (s.month ? 1 : 0) + (s.kind ? 1 : 0) +
         (s.time.length ? 1 : 0) + (s.terrain.length ? 1 : 0) + n;
-      setText(form.querySelector('.filters__count'), all ? String(all) : '');
+      var inPanel = function (f) { return !panels || !!panels.querySelector('[data-facet="' + f + '"]'); };
+      var panelCount = (inPanel('where') && s.where ? 1 : 0) +
+        (inPanel('length') && s.min ? 1 : 0) + (inPanel('length') && s.max !== Infinity ? 1 : 0) +
+        (inPanel('month') && s.month ? 1 : 0) + (inPanel('kind') && s.kind ? 1 : 0) +
+        (inPanel('time') && s.time.length ? 1 : 0) + (inPanel('terrain') && s.terrain.length ? 1 : 0) +
+        (inPanel('walking') && s.walking.length ? 1 : 0) + (inPanel('shape') && s.shape.length ? 1 : 0) +
+        (inPanel('gpx') && s.gpx.length ? 1 : 0);
+      setText(form.querySelector('.filters__count'), panelCount ? String(panelCount) : '');
+      if (done && form.classList.contains('filters--home')) {
+        setText(done, 'Show ' + fmt.format(shown.length) + ' ' + (shown.length === 1 ? 'result' : 'results'));
+      }
+      renderChips();
       /* Clear is offered only when something is set: a search, or any filter. */
       if (clear) clear.hidden = !(s.q || all);
 

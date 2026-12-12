@@ -409,7 +409,6 @@ class BuiltVocabularyTest(unittest.TestCase):
         self.assertEqual(n, len(records.load_records(ROOT)))
         self.assertIn(f"<strong>{n}</strong> trails</p>", doc)
         self.assertNotIn(f"{n} of {n}", doc)
-        self.assertIn(f"{n} trails. Narrow them", doc)
 
     def test_route_badges_link_to_the_routes_list(self):
         for rel in ("index.html", "routes/index.html"):

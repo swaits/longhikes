@@ -5,7 +5,9 @@ every list of trails on the site looks and reads the same. The filters are the
 attributes in olt/facets.py, under the same names the trail pages use.
 """
 import collections
+import functools
 import math
+import os
 
 from . import browse, common, datafiles, facets, hike, searchtext, sketch, words
 from .markup import Markup, esc
@@ -318,27 +320,31 @@ def _missing(records, key):
             f'{esc(facets.missing_text(without, key))} They are left out while this filter is on.</p>')
 
 
-def finder_form(records, c=None, steps=None, where="all", bare_if_empty=False):
-    """The bar (search, Filters, Clear) and the panels: the first-rank filters, then Walking, Shape and
-    GPX behind "More". records: the page's own trails. where: the Where filter's scope ("all",
-    "g:<group>" on a group's page, "" for none: a state's page). A facet is written only when it can
-    narrow these trails; each field carries data-facet, for app.js to hide it when it no longer can.
-    bare_if_empty: a set that nothing can narrow gets the search box alone, with no Filters
-    button and no empty panel."""
-    c = c or counts(records)
-    steps = steps or length_steps(records)
+HERO_SVG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "hero.svg")
+
+
+@functools.cache
+def _hero_svg():
+    """The sunrise mountain landscape SVG for the home hero (web/assets/hero.svg)."""
+    with open(HERO_SVG_PATH, encoding="utf-8") as f:
+        svg = f.read().strip()
+    return svg.replace("<svg ", '<svg class="hero__view" ', 1)
+
+
+def _facet_fields(records, c, steps, where="all", *, where_label=facets.WHERE, month_label=facets.SEASON):
+    """Build the narrowing facet blocks keyed by facet name."""
     km_steps = length_steps(records, "km")
-    first, more = [], []
+    fields = {}
     if where:
         opts = where_options(c, where)
         if opts.count("<option") > 1:
-            first.append(f"""<div class="field" data-facet="where">
-    <label class="field__label" for="where">{facets.WHERE}</label>
+            fields["where"] = f"""<div class="field" data-facet="where">
+    <label class="field__label" for="where">{esc(where_label)}</label>
     <select class="select" id="where" name="where">{opts}</select>
-  </div>""")
+  </div>"""
     kms = [r["length_km"] for r in records] or [0]
     if any(min(kms) < n * words.KM_PER_MI <= max(kms) for n in steps):
-        first.append(f"""<fieldset class="field" data-facet="length">
+        fields["length"] = f"""<fieldset class="field" data-facet="length">
     <legend>{facets.LENGTH}</legend>
     <div class="range">
       <label class="vh" for="min">Shortest length</label>
@@ -348,27 +354,27 @@ def finder_form(records, c=None, steps=None, where="all", bare_if_empty=False):
       <select class="select" id="max" name="max" data-length-options="max" data-steps-mi="{",".join(map(str, steps))}" data-steps-km="{",".join(map(str, km_steps))}">{_length_options(steps, True)}</select>
     </div>
     <p class="field__hint" id="len-hint" aria-live="polite">Any length.</p>
-  </fieldset>""")
+  </fieldset>"""
     if _narrows(c, "time", [k for k, _, _ in facets.TIME_BANDS]):
-        first.append(f"""<fieldset class="field field--wide" data-facet="time">
+        fields["time"] = f"""<fieldset class="field field--wide" data-facet="time">
     <legend>{facets.TIME}</legend>
     <div class="pills">{_checks("time", [(k, label) for k, label, _ in facets.TIME_BANDS], c, "time")}</div>
     <p class="field__hint">To walk it all. Where no source says, it is estimated from the length.</p>
-  </fieldset>""")
+  </fieldset>"""
     if facets.offered(records, "season") and _narrows(c, "month", range(1, 13)):
         month_opts = "".join(_opt(str(i), m, c[f"month:{i}"]) for i, m in enumerate(facets.MONTHS, 1) if c[f"month:{i}"])
         # A way to leave estimated seasons out, offered only where some of these trails have one.
         stated_box = ('\n    <label class="field__check"><input type="checkbox" name="stated" value="1" disabled> '
                       'Leave out estimated seasons</label>'
                       if any(facets.season_estimated(r) for r in records) else "")
-        first.append(f"""<div class="field" data-facet="month">
-    <label class="field__label" for="month">{facets.SEASON}</label>
+        fields["month"] = f"""<div class="field" data-facet="month">
+    <label class="field__label" for="month">{esc(month_label)}</label>
     <select class="select" id="month" name="month"><option value="">Any month</option>{month_opts}</select>
     <p class="field__hint">Trails usually walked in that month. Estimated seasons are marked.</p>{stated_box}
     {_missing(records, "season")}
-  </div>""")
+  </div>"""
     if _narrows(c, "kind", facets.KINDS):
-        first.append(f"""<fieldset class="field" data-facet="kind">
+        fields["kind"] = f"""<fieldset class="field" data-facet="kind">
     <legend>{facets.KIND}</legend>
     <div class="seg">
       <label><input type="radio" name="kind" value="" checked><span>Any</span></label>
@@ -376,30 +382,100 @@ def finder_form(records, c=None, steps=None, where="all", bare_if_empty=False):
       <label><input type="radio" name="kind" value="route"><span data-label="Routes">Routes ({c["kind:route"]})</span></label>
     </div>
     <p class="field__hint"><a href="/routes/">What is a route?</a></p>
-  </fieldset>""")
+  </fieldset>"""
     if facets.offered(records, "terrain") and _narrows(c, "terrain", facets.TERRAIN_VALUES):
-        first.append(f"""<fieldset class="field field--wide" data-facet="terrain">
+        fields["terrain"] = f"""<fieldset class="field field--wide" data-facet="terrain">
     <legend>{facets.TERRAIN}</legend>
     <div class="pills">{_checks("terrain", facets.TERRAIN_VALUES.items(), c, "terrain")}</div>
     {_missing(records, "terrain")}
-  </fieldset>""")
+  </fieldset>"""
     if facets.offered(records, "walking") and _narrows(c, "walking", facets.WALKING_VALUES):
-        more.append(f"""<fieldset class="field" data-facet="walking">
+        fields["walking"] = f"""<fieldset class="field" data-facet="walking">
         <legend>{facets.WALKING}</legend>
         {_checks("walking", facets.WALKING_VALUES.items(), c, "walking", facets.WALKING_HINT)}
         {_missing(records, "walking")}
-      </fieldset>""")
+      </fieldset>"""
     if facets.offered(records, "shape") and _narrows(c, "shape", facets.SHAPES):
-        more.append(f"""<fieldset class="field" data-facet="shape">
+        fields["shape"] = f"""<fieldset class="field" data-facet="shape">
         <legend>{facets.SHAPE}</legend>
         {_checks("shape", facets.SHAPES.items(), c, "shape")}
         {_missing(records, "shape")}
-      </fieldset>""")
+      </fieldset>"""
     if _narrows(c, "gpx", facets.GPX_FILTER):
-        more.append(f"""<fieldset class="field" data-facet="gpx">
+        fields["gpx"] = f"""<fieldset class="field" data-facet="gpx">
         <legend>{facets.GPX}</legend>
         {_checks("gpx", facets.GPX_FILTER.items(), c, "gpx")}
-      </fieldset>""")
+      </fieldset>"""
+    return fields
+
+
+def _toolbar_summary(keys):
+    """Readable summary of the remaining filters shown behind All filters."""
+    labels = {"length": "Length", "terrain": "terrain", "walking": "walking",
+              "shape": "shape", "kind": "kind", "gpx": "GPX"}
+    words_ = [labels[k] for k in ("length", "terrain", "walking", "shape", "kind", "gpx") if k in keys]
+    if not words_:
+        return ""
+    text = words_[0] if len(words_) == 1 else ", ".join(words_[:-1]) + " &amp; " + words_[-1]
+    return text[0].upper() + text[1:]
+
+
+def _home_finder_form(records, c, steps, where="all"):
+    """The homepage hero + finder form: search on the sunrise illustration, Region and Month
+    side by side, Time pills always visible below, All filters for the remaining facets, and
+    removable active filter chips."""
+    fields = _facet_fields(records, c, steps, where=where, where_label="Region", month_label="Month")
+    primary = "".join(fields[k] for k in ("where", "month") if k in fields)
+    primary_html = f'\n  <div class="filters__primary">{primary}</div>' if primary else ""
+    time_html = f'\n  {fields["time"]}' if "time" in fields else ""
+    adv_keys = [k for k in ("length", "kind", "terrain", "walking", "shape", "gpx") if k in fields]
+    advanced = "".join(fields[k] for k in adv_keys)
+    if advanced:
+        summary = _toolbar_summary(adv_keys)
+        toolbar = f"""
+  <div class="filters__toolbar">
+    <button type="button" class="button filters__toggle js-only" aria-controls="filters-panels" aria-expanded="false">All filters <span class="filters__count"></span></button>
+    <span class="filters__summary">{summary}</span>
+    <button type="reset" class="filters__clear" hidden>Clear all</button>
+  </div>
+  <div class="filters__panels" id="filters-panels">
+    <div class="filters__advanced">{advanced}</div>
+    <p class="filters__none" hidden>Nothing here narrows these trails further.</p>
+    <div class="filters__end js-only"><button type="button" class="button filters__done">Show results</button></div>
+  </div>"""
+    else:
+        toolbar = """
+  <div class="filters__toolbar">
+    <button type="reset" class="filters__clear" hidden>Clear all</button>
+  </div>"""
+    return f"""<form class="filters filters--home" id="finder-form" role="search" aria-label="Find a trail">
+  <div class="hero hero--finder">
+    {_hero_svg()}
+    <p class="hero__eyebrow">United States &amp; Canada</p>
+    <h1 id="intro-title">Where will you<br> walk next?</h1>
+    <label class="hero__search">
+      <svg width="20" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+      <input id="q" name="q" aria-label="Search" type="search" placeholder="Search by name, place or author" autocomplete="off" spellcheck="false">
+    </label>
+  </div>{primary_html}{time_html}{toolbar}
+  <div class="filters__chips" id="active" aria-label="Active filters"></div>
+</form>"""
+
+
+def finder_form(records, c=None, steps=None, where="all", bare_if_empty=False, home_layout=False):
+    """The bar (search, Filters, Clear) and the panels: the first-rank filters, then Walking, Shape and
+    GPX behind "More". records: the page's own trails. where: the Where filter's scope ("all",
+    "g:<group>" on a group's page, "" for none: a state's page). A facet is written only when it can
+    narrow these trails; each field carries data-facet, for app.js to hide it when it no longer can.
+    bare_if_empty: a set that nothing can narrow gets the search box alone, with no Filters
+    button and no empty panel. home_layout: the homepage hero and visible Region/Month/Time finder."""
+    c = c or counts(records)
+    steps = steps or length_steps(records)
+    if home_layout:
+        return _home_finder_form(records, c, steps, where=where)
+    fields = _facet_fields(records, c, steps, where=where)
+    first = [fields[k] for k in ("where", "length", "time", "month", "kind", "terrain") if k in fields]
+    more = [fields[k] for k in ("walking", "shape", "gpx") if k in fields]
     more_html = f"""
     <details class="filters__more">
       <summary>More filters <span class="filters__active"></span></summary>
@@ -888,27 +964,21 @@ def render(records, site, repo_root="", place_kinds=()):
     place_kinds: the kinds of place (olt/places.py) that have pages; the page then ends with a line to them."""
     c = counts(records)
     recs = sorted(records, key=sort_name)
-    total = c["total"]
-    lede = (f"{total} trails. Narrow them by where they are, how long they take, when to walk them "
-            f"and what the country is like.")
     contribute = ""
     if site.repo_url:
         contribute = (f'<p class="finder__foot">Something wrong, or a trail missing? '
                       f'<a href="{esc(site.correction_url())}">Report a problem</a> or '
                       f'<a href="{esc(site.new_trail_url)}">suggest a trail</a>.</p>')
     picks = home_picks(datafiles.lists(repo_root))
-    listing = f"""<div class="finder__bar">{finder_form(records, c, length_steps(records))}</div>
-  {results(recs, finder=True, every=True)}"""
-    return f"""<section class="intro" aria-labelledby="intro-title">
-  <div class="container intro__inner">
-    <h1 id="intro-title">{esc(site.tagline.rstrip("."))}</h1>
-    <p class="intro__lede">{lede}</p>
+    return f"""<section class="home-finder" aria-labelledby="intro-title">
+  <div class="container home-finder__inner">
+    {finder_form(records, c, length_steps(records), home_layout=True)}
     {lists_row(records, picks)}
   </div>
 </section>
 <div class="container home" id="finder">
   <h2 class="vh" id="finder-title">Every trail</h2>
-  {browse_view(listing, overview_map(records, "Map of the trails the filters leave", scope="all"))}
+  {browse_view(results(recs, finder=True, every=True), overview_map(records, "Map of the trails the filters leave", scope="all"))}
   <div class="finder__notes">
     <p class="finder__foot">Not for navigation: tracks vary in quality and some trails are unfinished. Check each trail&rsquo;s own maps before you go.</p>
     {places_line(place_kinds)}

@@ -1124,6 +1124,12 @@ html.js .termini-list { position: absolute; inline-size: 1px; block-size: 1px; o
   color: var(--hf-hero-ink);
   text-wrap: normal;
 }
+@media (min-width: 61rem) {
+  .hero__view { inline-size: 61%; }
+  .hero--finder h1 { font-size: 2.6875rem; }
+  .hero--finder h1 br { display: none; }
+  .hero--finder .hero__search { inline-size: 46%; }
+}
 .hero__search {
   display: flex;
   align-items: center;
@@ -1228,6 +1234,17 @@ html.js .termini-list { position: absolute; inline-size: 1px; block-size: 1px; o
   color: var(--hf-action-bg);
 }
 .filters__summary { flex: 1 1 12rem; color: var(--hf-ink-2); font: 400 0.8125rem/1.35 var(--font-sans); }
+.filters__jump {
+  background: transparent;
+  color: var(--hf-ink);
+  font: 600 0.9375rem/1.2 var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  border: 0;
+  padding: 0.5rem 0;
+  min-block-size: 2.5rem;
+  cursor: pointer;
+}
 .filters--home .filters__clear {
   border: 0;
   background: none;
@@ -1315,7 +1332,9 @@ html.js .termini-list { position: absolute; inline-size: 1px; block-size: 1px; o
   .filters--home .select { font-size: 0.875rem; }
   .filters--home .pills .check__text { padding: 0.5rem 0.5625rem; font-size: 0.8125rem; }
   .filters__toolbar { gap: 0.5rem; }
-  .filters__summary { font-size: 0.75rem; }
+  .filters__summary { display: none; }
+  .filters__jump { margin-inline-start: auto; }
+  .filters__primary .field__hint:not(.filter-missing) { display: none; }
   .filters__advanced { grid-template-columns: 1fr; }
 }
 .finder__notes { display: grid; gap: var(--space-2); margin-block-start: var(--space-6); }

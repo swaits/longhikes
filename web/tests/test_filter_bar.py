@@ -507,7 +507,7 @@ class HomeFinderControlsTest(unittest.TestCase):
     def test_script_supports_active_chips_and_panel_scoped_counts(self):
         js = read(WEB, "assets", "app.js")
         for needle in ("form.querySelector('.filters__chips')", "function chipLabel(", "function renderChips()",
-                       "var inPanel = function (f)", "form.classList.contains('filters--home')"):
+                       "var inPanel = function (f)", "form.querySelector('.filters__jump')"):
             self.assertIn(needle, js, needle)
 
 

@@ -108,6 +108,7 @@ class HomePageTest(unittest.TestCase):
         self.assertIn('data-facet="month"', primary)
         toolbar = form[form.index('class="filters__toolbar"'):form.index('id="filters-panels"')]
         self.assertIn("All filters", toolbar)
+        self.assertIn('class="filters__jump"', toolbar)
         self.assertIn('aria-controls="filters-panels"', toolbar)
         self.assertIn('<button type="reset" class="filters__clear" hidden>Clear all</button>', toolbar)
         self.assertIn('id="filters-panels"', form)

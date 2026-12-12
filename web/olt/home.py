@@ -436,6 +436,7 @@ def _home_finder_form(records, c, steps, where="all"):
   <div class="filters__toolbar">
     <button type="button" class="button filters__toggle js-only" aria-controls="filters-panels" aria-expanded="false">All filters <span class="filters__count"></span></button>
     <span class="filters__summary">{summary}</span>
+    <button type="button" class="filters__jump">Show results</button>
     <button type="reset" class="filters__clear" hidden>Clear all</button>
   </div>
   <div class="filters__panels" id="filters-panels">
@@ -994,7 +995,7 @@ def render(records, site, repo_root="", place_kinds=()):
     {lists_row(records, picks)}
   </div>
 </section>
-<div class="container home" id="finder">
+<div class="container home" id="finder" tabindex="-1">
   <h2 class="vh" id="finder-title">Every trail</h2>
   {browse_view(results(recs, finder=True, every=True), overview_map(records, "Map of the trails the filters leave", scope="all"))}
   <div class="finder__notes">

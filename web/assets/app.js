@@ -2142,7 +2142,16 @@
     }
     if (toggle) toggle.addEventListener('click', function () { showPanels(!panels.hasAttribute('data-open')); });
     var done = form.querySelector('.filters__done');
-    if (done) done.addEventListener('click', closePanels);
+    var jump = form.querySelector('.filters__jump');
+    function showResults() {
+      if (!jump) return closePanels();
+      showPanels(false);
+      var finder = document.getElementById('finder');
+      finder.focus({ preventScroll: true });
+      finder.scrollIntoView({ block: 'start' });
+    }
+    if (done) done.addEventListener('click', showResults);
+    if (jump) jump.addEventListener('click', showResults);
     form.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && panels && panels.hasAttribute('data-open')) closePanels();
     });
@@ -2596,8 +2605,9 @@
         (inPanel('walking') && s.walking.length ? 1 : 0) + (inPanel('shape') && s.shape.length ? 1 : 0) +
         (inPanel('gpx') && s.gpx.length ? 1 : 0);
       setText(form.querySelector('.filters__count'), panelCount ? String(panelCount) : '');
-      if (done && form.classList.contains('filters--home')) {
+      if (done && jump) {
         setText(done, 'Show ' + fmt.format(shown.length) + ' ' + (shown.length === 1 ? 'result' : 'results'));
+        setText(jump, done.textContent);
       }
       renderChips();
       /* Clear is offered only when something is set: a search, or any filter. */
@@ -2615,7 +2625,7 @@
     if (browse) browse._onSavedFilter = function () { apply(true); };
     form.addEventListener('input', function () { apply(true); });
     form.addEventListener('change', function () { apply(true); });
-    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); if (jump) showResults(); });
     form.addEventListener('reset', function () {
       if (browse && browse._clearSaved) browse._clearSaved();
       setTimeout(function () { apply(true); }, 0);

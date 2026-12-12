@@ -320,6 +320,18 @@ class SketchTest(unittest.TestCase):
         rec["derived"]["bbox"] = self.box
         self.assertIn('<div class="map__fallback"></div>', trail.map_figure(rec))
 
+    def test_sketch_svg_never_draws_lines_for_sketch_features(self):
+        fr = sketch.frame([-112.0, 36.0, -108.0, 40.0])
+        feats = [
+            {"type": "Feature", "properties": {"id": "s1", "kind": "trail", "sketch": True},
+             "geometry": {"type": "LineString", "coordinates": [[-112.0, 36.0], [-108.0, 40.0]]}},
+            {"type": "Feature", "properties": {"id": "s1", "kind": "trail", "sketch": True},
+             "geometry": {"type": "MultiPoint", "coordinates": [[-112.0, 36.0], [-108.0, 40.0]]}},
+        ]
+        svg = str(sketch.svg(feats, fr, ident=True))
+        self.assertNotIn("<path", svg)
+        self.assertEqual(svg.count('class="fallback__ring"'), 2)
+
 
 class HandoverTest(unittest.TestCase):
     @classmethod
@@ -357,12 +369,27 @@ class HandoverTest(unittest.TestCase):
 class PageTopsTest(unittest.TestCase):
     def test_a_browsing_page_is_the_map_and_the_rows_then_the_text_about_the_set(self):
         grid = str(home.browse_view("LIST", '<figure class="mapfig">MAP</figure>', about="<p>TEXT</p>", about_title="About X"))
+        self.assertLess(grid.index('data-browse-bar'), grid.index("MAP"))
         self.assertLess(grid.index("MAP"), grid.index("LIST"))     # the map is a band above the rows when narrow
         self.assertLess(grid.index("LIST"), grid.index("TEXT"))    # the text about the set follows the rows
         self.assertIn('<h2 id="about-these">About X</h2>', grid)
+        for mode in ("list", "both", "map"):
+            self.assertIn(f'data-view-mode="{mode}"', grid)
+        self.assertIn('data-browse-coverage', grid)
+        self.assertNotIn('data-saved-filter', grid)
+        with_finder = str(home.browse_view('<div class="results" data-finder>LIST</div>', '<figure class="mapfig">MAP</figure>'))
+        self.assertIn('data-saved-filter', with_finder)
+        self.assertIn('data-saved-note', with_finder)
         css = read(WEB, "assets", "style.css")
         self.assertIn('grid-template-areas: "list map";', css)
         self.assertRegex(css, r"\.browse__map \{ grid-area: map; position: sticky;")
+
+    def test_home_page_exposes_all_212_mappable_trails(self):
+        recs = records.load_records(ROOT)
+        body = home.render(recs, SITE, ROOT)
+        drawable = re.search(r'data-drawable="([^"]*)"', body).group(1).split()
+        self.assertEqual(len(recs), 240)
+        self.assertEqual(len(drawable), 212)
 
     def test_a_set_too_small_to_map_is_the_rows_with_the_note_under_them(self):
         grid = str(home.browse_view("LIST", '<p class="note">NOTE</p>'))

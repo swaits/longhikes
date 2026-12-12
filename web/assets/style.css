@@ -590,7 +590,8 @@ html:not(.js) .js-only { display: none !important; }
   background: var(--hatch-fill);
 }
 .swatch--sketch {
-  background: radial-gradient(circle at center, var(--ink-2) 1.7px, transparent 1.8px) 0 50% / 7px 100% repeat-x;
+  background:
+    radial-gradient(circle at center, var(--casing) 0 3px, var(--trail) 3.2px 5px, transparent 5.2px) center / 100% 100% no-repeat;
 }
 
 /* Logo plate: a light sign board so every logo reads as drawn */
@@ -816,17 +817,13 @@ html.js .map__status:not([data-say]) { display: none; }
 .fallback__line { stroke: var(--trail); stroke-width: 2.25; fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .fallback__line--route { stroke: var(--route); stroke-dasharray: 5 3; }
 .fallback__line--alternate { stroke-width: 1.5; stroke-dasharray: 4 3; }
-.fallback__line--sketch { stroke-width: 2.5; stroke-dasharray: 0.1 5; stroke-linecap: round; }
-.fallback__line--sketch-route { stroke: var(--route); }
 .fallback__ring { fill: var(--casing); stroke: var(--trail); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .fallback__ring--route { stroke: var(--route); }
 /* The page's own drawing (olt/sketch.py): the widths the live map draws at the zoom it opens on. */
 .map__sketch .fallback__casing { stroke-width: 4; }
 .map__sketch .fallback__line { stroke-width: 2.5; }
 .map__sketch .fallback__line--alternate { stroke-width: 1.5; }
-.map__sketch .fallback__line--sketch { stroke-width: 2.5; }
 .mapfig[data-map="overview"] .map__sketch .fallback__line { stroke-width: 1.6; }
-.mapfig[data-map="overview"] .map__sketch .fallback__line--sketch { stroke-width: 2; }
 
 .mapfig__caption {
   display: flex;
@@ -993,6 +990,8 @@ html.js .termini-list { position: absolute; inline-size: 1px; block-size: 1px; o
   font: 400 var(--step--1)/1.4 var(--font-sans);
 }
 .maplibregl-popup-content a { font: 600 var(--step-0)/1.25 var(--font-serif); }
+.map-popup__action { margin-block-start: var(--space-2); }
+.map-popup__action a { font: 600 var(--step--1)/1.3 var(--font-sans); color: var(--trail); }
 .maplibregl-popup-tip { border-top-color: var(--ink) !important; border-bottom-color: var(--ink) !important; }
 .maplibregl-popup-close-button { color: var(--ink); font-size: 1.25rem; inline-size: 1.75rem; block-size: 1.75rem; }
 .maplibregl-cooperative-gesture-screen { font-family: var(--font-sans); }
@@ -1329,6 +1328,96 @@ html.js .termini-list { position: absolute; inline-size: 1px; block-size: 1px; o
    no taller than the window allows. Text about the set follows the rows (.browse-about). */
 .browse { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .browse__list, .browse__map { min-inline-size: 0; }
+.browse:has(> .browse__list > .finder__bar) > .browse__list { display: contents; }
+.browse__list > .finder__bar { order: 1; margin-block-end: 0; }
+.browse__bar {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--rule);
+}
+.browse__switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.browse__switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 var(--step--1)/1 var(--font-sans);
+  cursor: pointer;
+}
+.browse__switch button:hover:not([aria-pressed="true"]) { background: var(--sunken); color: var(--ink); }
+.browse__switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.browse__switch button[aria-pressed="true"]:focus-visible { outline-color: var(--paper); outline-offset: -3px; }
+.browse__coverage {
+  margin: 0 auto 0 0;
+  color: var(--ink-2);
+  font: 500 var(--step--1)/1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.browse__saved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 var(--step--1)/1 var(--font-sans);
+  cursor: pointer;
+}
+.browse__saved:hover:not([aria-pressed="true"]) { background: var(--sunken); border-color: var(--ink); }
+.browse__saved .star { inline-size: 1rem; block-size: 1rem; flex: none; color: var(--trail); }
+.browse__saved[data-has-saved="true"] .star path { fill: currentColor; }
+.browse__saved[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.browse__saved[aria-pressed="true"] .star { color: currentColor; }
+.browse__saved[aria-pressed="true"] .star path { fill: currentColor; }
+.browse__saved[aria-pressed="true"]:focus-visible { outline-color: var(--paper); outline-offset: -3px; }
+.browse__saved-count {
+  min-inline-size: 1.4em;
+  padding: 0.1em 0.35em;
+  border-radius: 999px;
+  background: var(--sunken);
+  color: var(--ink);
+  font: 600 var(--step--2)/1.2 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.browse__saved[aria-pressed="true"] .browse__saved-count {
+  background: color-mix(in srgb, var(--paper) 18%, transparent);
+  color: var(--paper);
+}
+.browse__saved-note {
+  order: 3;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--highlight);
+  border-inline-start: 3px solid var(--trail);
+  color: var(--ink);
+  font: 400 var(--step--1)/1.4 var(--font-sans);
+}
+.browse__map { order: 4; }
+.browse__list, .browse__list > :not(.finder__bar) { order: 5; }
+.browse[data-mode="list"] .browse__map { display: none; }
+.browse[data-mode="map"] .browse__list:not(:has(> .finder__bar)) { display: none; }
+.browse[data-mode="map"] .browse__list > :not(.finder__bar) { display: none; }
 /* The height follows from the column's width and the frame's shape (--frame-n, width over height),
    capped by the window; set as a height, not a ratio, so a cap never narrows the frame. */
 .browse__map { container-type: inline-size; scroll-margin-block-start: var(--space-4); }
@@ -1336,25 +1425,46 @@ html.js .termini-list { position: absolute; inline-size: 1px; block-size: 1px; o
   aspect-ratio: auto;
   block-size: clamp(10rem, calc((100cqi - 2 * var(--collar)) / var(--frame-n, 1.5)), 34svh);
 }
+.browse[data-mode="map"] .browse__map .map {
+  block-size: clamp(18rem, 62svh, 38rem);
+}
 .browse__map .mapfig__caption { padding-block-start: var(--space-2); font-size: var(--step--2); }
 .browse__map .mapfig__caption p { color: var(--ink-3); }
 /* On a narrow screen the band keeps its legend; the sentences under it are for the wide layout (and
    for screen readers, which still have them). */
 @media (max-width: 55.99rem) {
-  .browse__map .mapfig__caption p { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html.js .browse:not([data-mode]) .browse__map { display: none; }
+  .browse__switch [data-view-mode="both"] { display: none; }
+  .browse__switch button, .browse__saved { min-block-size: 2.75rem; }
+  .browse:not([data-mode="map"]) .browse__map .mapfig__caption p { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .browse__map .mapfig__caption { padding-block-start: var(--space-1); }
+}
+@media (max-width: 28rem) {
+  .browse__coverage { order: 3; flex-basis: 100%; }
 }
 @media (min-width: 56rem) {
   .browse { grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.85fr); grid-template-areas: "list map"; gap: var(--space-6); }
   .browse__list { grid-area: list; }
   .browse__map { grid-area: map; position: sticky; inset-block-start: var(--space-4); }
   .browse__map .map { block-size: clamp(16rem, calc((100cqi - 2 * var(--collar)) / var(--frame-n, 1.5)), calc(100svh - 12rem)); }
+  .browse:has(> .browse__bar) { grid-template-areas: none; gap: var(--space-4) var(--space-6); }
+  .browse:has(> .browse__bar) > .browse__list > .finder__bar,
+  .browse:has(> .browse__bar) > .browse__bar,
+  .browse:has(> .browse__bar) > .browse__saved-note { grid-column: 1 / -1; }
+  .browse:has(> .browse__bar) > .browse__list,
+  .browse:has(> .browse__bar) > .browse__list > :not(.finder__bar) { grid-area: auto; grid-column: 1; order: 4; min-inline-size: 0; }
+  .browse:has(> .browse__bar) > .browse__map { grid-area: auto; grid-column: 2; order: 5; }
+  .browse[data-mode="list"] > .browse__list,
+  .browse[data-mode="list"] > .browse__list > :not(.finder__bar) { grid-column: 1 / -1; }
+  .browse[data-mode="map"] > .browse__map { grid-column: 1 / -1; position: static; }
+  .browse[data-mode="map"] .browse__map .map { block-size: clamp(24rem, 68svh, 46rem); }
   .browse--no-map { grid-template-columns: minmax(0, 1fr); grid-template-areas: "list"; }
   .browse--no-map .browse__list { max-inline-size: 48rem; }
 }
 @media (min-width: 56rem) and (pointer: fine) {
   .browse .results-sort .select { min-block-size: 2.25rem; }
   .browse .filters__bar .input, .browse .filters__bar .button { min-block-size: 2.5rem; }
+  .browse__switch button, .browse__saved { min-block-size: 2.25rem; }
 }
 .browse--no-map .note { margin-block-start: var(--space-5); max-inline-size: var(--measure); color: var(--ink-2); font: 400 var(--step--1)/1.5 var(--font-sans); }
 .browse-about { margin-block-start: var(--space-7); padding-block-start: var(--space-4); border-block-start: 1px solid var(--ink); }

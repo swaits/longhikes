@@ -339,6 +339,19 @@ class CountsAreTrueTest(unittest.TestCase):
         self.assertEqual(c["total"], len(want))
         self.assertEqual(c["kind"]["trail"], sum(1 for r in self.rows if said(r) and r["kind"] == "trail"))
 
+    def test_saved_filter_integrates_with_facet_counts(self):
+        saved_ids = {r["id"]: True for r in self.cc[:4]}
+        c = run_counts(self.rows, state(saved=True, savedIds=saved_ids))
+        self.assertEqual(c["total"], 4)
+        self.assertEqual(sum(c["kind"].values()), 4)
+        self.assertEqual(c["where"]["g:central-canada"], 4)
+        # Combining Saved with another filter narrows both total and other facet counts.
+        target_kind = facets.kind(self.cc[0])
+        c2 = run_counts(self.rows, state(saved=True, savedIds=saved_ids, kind=target_kind))
+        want = [r for r in self.cc[:4] if facets.kind(r) == target_kind]
+        self.assertEqual(c2["total"], len(want))
+        self.assertEqual(c2["kind"].get("trail", 0) + c2["kind"].get("route", 0), 4)
+
     def test_the_script_takes_out_what_would_show_nothing(self):
         js = read(WEB, "assets", "app.js")
         self.assertIn("if (o.value && k === 0 && o.value !== chosen) return;", js)

@@ -240,7 +240,8 @@ class SketchPointsTest(unittest.TestCase):
 
     def test_sketch_features(self):
         feats = build.sketch_features(sketch_rec())
-        self.assertEqual([f["geometry"]["type"] for f in feats], ["LineString", "MultiPoint"])
+        self.assertEqual([f["geometry"]["type"] for f in feats], ["MultiPoint"])
+        self.assertEqual(feats[0]["geometry"]["coordinates"], [[-110.0, 40.0], [-100.0, 45.0]])
         for f in feats:
             self.assertIs(f["properties"]["sketch"], True)
             self.assertEqual(f["properties"]["id"], "sk")
@@ -269,8 +270,9 @@ class SketchMapTest(unittest.TestCase):
         recs = [sketch_rec(f"s{i}", f"S{i}") for i in range(3)]
         doc = str(home.overview_map(recs, "Map"))
         self.assertIn('data-map="overview"', doc)
-        self.assertIn("No GPX here: start and end only", doc)
-        self.assertIn("dotted straight line between their start and end", doc)
+        self.assertIn("No GPX here: endpoint markers only", doc)
+        self.assertIn("endpoint markers at their start and end", doc)
+        self.assertNotIn("dotted straight line", doc)
         self.assertIn("That is not the trail&rsquo;s path.", doc)
         for i in range(3):
             self.assertIn(f"s{i}", doc)
@@ -361,19 +363,23 @@ class SketchMapTest(unittest.TestCase):
 
 
 class ScriptAndDocsTest(unittest.TestCase):
-    def test_script_has_the_dotted_sketch_and_the_sort_state(self):
+    def test_script_has_endpoint_markers_only_and_the_sort_state(self):
         with open(os.path.join(WEB, "assets", "app.js"), encoding="utf-8") as f:
             js = f.read()
-        for part in ("dash: [0, 2]", "olt-sketch-points", "No GPX here. The dotted line only joins",
+        for part in ("olt-sketch-points", "No GPX here. The markers only show where it starts and ends",
+                     "Trail details", "initBrowseViews",
                      "placeTermini", "terminus__label", "map__termini",
                      "normalizeSortKey", "replaceState", "data-sort-col", "'long': 'length-desc'",
-                     "fallback__ring", "fallback__line--sketch"):
+                     "fallback__ring"):
             self.assertIn(part, js, part)
+        for gone in ("olt-sketch'", "olt-sketch-route", "fallback__line--sketch", "dash: [0, 2]"):
+            self.assertNotIn(gone, js, gone)
 
     def test_data_page_describes_sketches(self):
         text = " ".join(what for _, what, _ in docs.BULK_FILES)
         self.assertIn("sketch", text.lower())
         self.assertIn("not a track", text.lower())
+        self.assertNotIn("straight line", text.lower())
 
 
 if __name__ == "__main__":

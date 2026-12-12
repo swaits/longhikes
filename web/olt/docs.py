@@ -423,8 +423,8 @@ BULK_FILES = (
     ("index.geojson", "Every included track, simplified to about 100 m, with id and name.", True),
     ("overview.geojson", "Every included track simplified to about 750 m for the overview map, "
                          "with id, name, kind, country and length. A trail with no track but a known "
-                         "start or end appears marked as a sketch: a straight line between the two, "
-                         "or one point alone. A sketch is not a track.", False),
+                         "start or end appears marked as a sketch: endpoint markers at its start and "
+                         "end, or one marker alone. A sketch is not a track.", False),
     ("all-gpx.zip", "Every GPX file (main tracks and alternates, simplified to 5 m), as <id>/<file>, "
                     "with each trail's release.txt, trails.csv, SOURCES.md and a README.", True),
     ("all-geojson.zip", "Every full-resolution GeoJSON main track and alternates file, as <id>/<file>, "

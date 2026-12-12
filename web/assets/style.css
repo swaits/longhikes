@@ -2977,7 +2977,229 @@ html:not(.js) .saved-body { display: none; }
 .numbers > section > ul { padding-inline-start: 1.2em; }
 .left-out > section { margin-block-start: var(--space-7); }
 
-/* 15. Print ------------------------------------------------------------------ */
+/* 15. Compare two hikes & filtered-results journey --------------------------- */
+
+/* Listing controls in .results-head */
+.compare-toggle[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.compare-toggle.is-ready {
+  background: var(--trail);
+  border-color: var(--trail);
+  color: var(--on-trail);
+}
+.compare-toggle.is-ready:hover {
+  background: color-mix(in srgb, var(--trail) 86%, var(--ink));
+}
+.compare-clear,
+.compare-toggle {
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .results[data-finder] .results-head { flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+  .results[data-finder] .results-tools { flex: 1 1 auto; justify-content: flex-end; gap: var(--space-2); }
+  .results[data-finder] .results-sort { flex: 0 1 auto; min-inline-size: 0; }
+  .results[data-finder] .results-sort .select { min-inline-size: 0; max-inline-size: 11.5rem; }
+  .compare-toggle, .compare-clear { min-block-size: 2.5rem; padding-inline: var(--space-3); font-size: var(--step--1); }
+}
+
+/* Row compare checkbox: occupies the star's 44px slot under the logo plate while choosing */
+.compare-pick {
+  display: none;
+  position: absolute;
+  inset-block-start: calc(var(--space-4) + var(--plate-w) * 2 / 3 - 0.375rem);
+  inset-inline-start: calc(var(--pad-x) + (var(--plate-w) - 2.75rem) / 2);
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  cursor: pointer;
+}
+.results.is-choosing .compare-pick { display: grid; }
+.results.is-choosing .save--row { display: none; }
+.compare-pick__input {
+  position: relative;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--trail);
+  cursor: pointer;
+}
+.compare-pick__input:disabled { opacity: 0.45; cursor: not-allowed; }
+.entry.is-picked {
+  background: color-mix(in srgb, var(--highlight) 85%, transparent);
+  box-shadow: inset 3px 0 0 var(--trail);
+}
+@container results (min-width: 66rem) {
+  .compare-pick { inset-block-start: calc(var(--space-4) + var(--plate-w) * 2 / 3 - 0.5rem); }
+}
+
+/* Sticky bottom dock while picking or carrying compare selections */
+body.has-compare-dock { padding-block-end: 5.5rem; }
+.compare-dock {
+  position: fixed;
+  z-index: 45;
+  inset-block-end: var(--space-3);
+  inset-inline: var(--space-3);
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-block-start: 4px solid var(--trail);
+  box-shadow: 4px 4px 0 var(--rule);
+  font: 500 var(--step--1)/1.35 var(--font-sans);
+  color: var(--ink);
+}
+.compare-dock__text { min-inline-size: 0; flex: 1 1 12rem; }
+.compare-dock__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.compare-dock__actions .button { min-block-size: 2.35rem; padding: var(--space-1) var(--space-3); font-size: var(--step--1); }
+@media (pointer: coarse) {
+  .compare-dock__actions .button { min-block-size: 2.75rem; }
+}
+
+/* Side-by-side comparison view */
+.compare-view__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding-block-end: var(--space-4);
+  margin-block-end: var(--space-5);
+  border-block-end: 2px solid var(--ink);
+}
+.compare-view__heading { flex: 1 1 auto; min-inline-size: 0; text-align: center; }
+.compare-view__title { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.15; }
+.compare-view__title:focus { outline: none; }
+.compare-view__loading { padding: var(--space-6) 0; color: var(--ink-2); font-family: var(--font-sans); }
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: stretch;
+}
+.compare-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-block-start: 4px solid var(--trail);
+}
+.compare-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.compare-card__plate { inline-size: 4.5rem; flex: none; }
+.compare-card__head { flex: 1 1 auto; min-inline-size: 0; display: grid; gap: var(--space-1); }
+.compare-card__badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.compare-card__name { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.15; overflow-wrap: anywhere; }
+.compare-card__name a { color: var(--ink); text-decoration-color: var(--rule-strong); }
+.compare-card__name a:hover { text-decoration-color: var(--trail); }
+.compare-card__by { color: var(--ink-2); font: 500 var(--step--1)/1.4 var(--font-sans); }
+.compare-card__save { flex: none; min-inline-size: 2.75rem; padding-inline: var(--space-3); }
+.compare-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.compare-card__facts { margin: 0; border-block-start: 1px solid var(--rule-strong); }
+.compare-fact {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-2);
+  border-block-end: 1px dotted var(--rule-strong);
+  align-items: baseline;
+}
+.compare-fact dt {
+  color: var(--ink-2);
+  font: 600 var(--step--2)/1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.compare-fact dd { margin: 0; font: 500 var(--step--1)/1.45 var(--font-sans); min-inline-size: 0; overflow-wrap: anywhere; }
+.compare-fact dd small { display: block; margin-block-start: 0.15rem; color: var(--ink-2); font-weight: 400; }
+.compare-card__summary { font: 400 var(--step-0)/1.55 var(--font-serif); color: var(--ink); max-inline-size: var(--measure); }
+.compare-card__more h3 {
+  margin-block-end: var(--space-1);
+  color: var(--ink-2);
+  font: 600 var(--step--2)/1.3 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.compare-card__more ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font: 500 var(--step--1)/1.4 var(--font-sans); }
+.compare-card__foot {
+  margin-top: auto;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font: 600 var(--step--1)/1.3 var(--font-sans);
+}
+@media (max-width: 44rem) {
+  .compare-view__bar { gap: var(--space-2); }
+  .compare-view__heading { order: 3; flex-basis: 100%; text-align: start; margin-block-start: var(--space-1); }
+  .compare-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .compare-card { padding: var(--space-4); }
+  .compare-fact { grid-template-columns: 6.25rem minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
+}
+
+/* Trail page: Compare action in .trail-actions & Previous / Next / Back bar */
+.trail-actions__compare.is-ready {
+  background: var(--trail);
+  border-color: var(--trail);
+  color: var(--on-trail);
+}
+@media (min-width: 64rem) {
+  .trail-actions__compare { grid-column: 1 / -1; }
+}
+.journey-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-2);
+  margin-block: var(--space-2) var(--space-1);
+  border-block: 1px solid var(--rule-strong);
+  font: 600 var(--step--1)/1.3 var(--font-sans);
+}
+.journey-bar__back {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  color: var(--trail);
+  text-decoration: none;
+}
+.journey-bar__back:hover { text-decoration: underline; }
+.journey-bar__steps { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.journey-bar__step {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.journey-bar__step:hover { border-color: var(--ink); background: var(--sunken); text-decoration: none; }
+.journey-bar__pos { color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) {
+  .journey-bar__back, .journey-bar__step { min-block-size: 2.75rem; }
+}
+
+/* 16. Print ------------------------------------------------------------------ */
 
 /* A trail page printed: the title, facts, summary, sources, the page's drawing of the track and the
    elevation profile, in black on white. The navigation, the finder's filters, the buttons, the live
@@ -2990,6 +3212,7 @@ html:not(.js) .saved-body { display: none; }
   body { font-size: 11pt; }
   .skip-link, .site-header, .breadcrumb, .site-footer__base,
   .filters, .button, button, .js-only, .save, .glance__toggle,
+  .journey-bar, .compare-dock, .compare-pick, .trail-actions__compare,
   .map__canvas, .map__status, .map__termini, .maplibregl-ctrl, .maplibregl-popup, .basemap-switch,
   .onward, .morelinks { display: none !important; }
   /* The live map is a canvas that does not print; the page's own drawing of the track does. */

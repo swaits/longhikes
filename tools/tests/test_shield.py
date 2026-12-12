@@ -4,6 +4,7 @@ Run from the repository root:
     python3 -m unittest discover tools/tests
 """
 import os
+from pathlib import Path
 import sys
 import tempfile
 import unittest
@@ -23,7 +24,7 @@ NOT_FOUND = dict(NO_EMBLEM, status="logo-not-found", note="A sign shows one; no 
 def check(shield, files=()):
     with tempfile.TemporaryDirectory() as d:
         for f in files:
-            open(os.path.join(d, f), "wb").write(b"x")
+            Path(d, f).write_bytes(b"x")
         errors = []
         V.check_shield("t", shield, d, errors)
         return errors

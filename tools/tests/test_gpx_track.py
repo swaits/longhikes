@@ -6,6 +6,7 @@ Run from the repository root:
 import argparse
 import json
 import os
+from pathlib import Path
 import sys
 import tempfile
 import unittest
@@ -97,7 +98,9 @@ class FigureTests(unittest.TestCase):
 
 class RunTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = tmp.name
         os.mkdir(os.path.join(self.tmp, "t"))
         self.gpx = os.path.join(self.tmp, "in.gpx")
         with open(self.gpx, "w") as f:
@@ -107,13 +110,13 @@ class RunTests(unittest.TestCase):
     def test_writes_geometry_only(self):
         G.run(args_for(self.tmp, self.gpx, route_name="The Trail"),
               today=__import__("datetime").date(2026, 11, 16), out=self.log.append)
-        text = open(os.path.join(self.tmp, "t", "line.geojson")).read()
+        text = Path(self.tmp, "t", "line.geojson").read_text(encoding="utf-8")
         doc = json.loads(text)
         self.assertEqual(len(doc["features"]), 3)
         self.assertEqual(doc["features"][0]["properties"], {"route_name": "The Trail"})
         for leak in ("Jane", "Device", "2020", "Camp", "private", "12.5", "ele", "time"):
             self.assertNotIn(leak, text)
-        rel = open(os.path.join(self.tmp, "t", "release.txt")).read()
+        rel = Path(self.tmp, "t", "release.txt").read_text(encoding="utf-8")
         self.assertIn("Source read: 2026-11-16", rel)
         self.assertNotIn("Jane", rel)
         self.assertTrue(any(l.startswith("gap after segment 2") for l in self.log))

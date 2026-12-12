@@ -4,6 +4,7 @@ Run from the repository root:
     python3 -m unittest discover tools/tests
 """
 import os
+from pathlib import Path
 import sys
 import unittest
 
@@ -24,7 +25,7 @@ class SeasonFieldsTest(unittest.TestCase):
         self.assertIn("season_basis", H.FACTS_TEXT)
 
     def test_the_schema_documents_them_and_the_estimate_exception(self):
-        text = open(os.path.join(V.ROOT, "docs", "schema.md"), encoding="utf-8").read()
+        text = Path(V.ROOT, "docs", "schema.md").read_text(encoding="utf-8")
         for needle in ("`season_basis`", "`season_method`", "except season, which may be estimated"):
             self.assertIn(needle, text)
 

@@ -5,6 +5,7 @@ Run from the repository root:
 """
 import math
 import os
+from pathlib import Path
 import sys
 import tempfile
 import unittest
@@ -84,7 +85,7 @@ class BatchesTest(unittest.TestCase):
             self.assertNotEqual(B.group_of(rec), B.OTHER, tid)
 
     def test_the_brief_names_what_a_researcher_records(self):
-        text = open(os.path.join(ROOT, "docs", "season-research.md"), encoding="utf-8").read()
+        text = Path(ROOT, "docs", "season-research.md").read_text(encoding="utf-8")
         for want in ("hike.season_basis", "hike.months", "quote", "not-found", "publisher"):
             self.assertIn(want, text)
 

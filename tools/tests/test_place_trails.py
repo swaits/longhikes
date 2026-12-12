@@ -5,6 +5,7 @@ Python the whole file is skipped, not failed. No network: synthetic outlines and
 """
 import json
 import os
+from pathlib import Path
 import sys
 import tempfile
 import unittest
@@ -341,7 +342,7 @@ class ProposalTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "proposal.md")
             P.render_proposal(p, path)
-            text = open(path).read()
+            text = Path(path).read_text()
         self.assertIn("needs a person", text)
         self.assertIn("z", text)
 
@@ -474,7 +475,7 @@ class RefreshTest(unittest.TestCase):
                 f.write("old")
             calls = []
             real = P._download
-            P._download = lambda url, d: (calls.append(url), open(d, "w").write("new"))
+            P._download = lambda url, d: (calls.append(url), Path(d).write_text("new"))
             try:
                 P.fetch(src, cache)
                 self.assertEqual(calls, [])
@@ -517,10 +518,10 @@ class ApplyTest(unittest.TestCase):
         return os.path.join(self.root, rid, "trail.toml")
 
     def test_apply_adds_place_tables_stamp_and_hash_by_line_edits(self):
-        before = open(self.trail_toml("aa")).read()
+        before = Path(self.trail_toml("aa")).read_text()
         written = P.apply(self.pjson, self.root, "2026-11-20")
         self.assertIn("aa", written)
-        after = open(self.trail_toml("aa")).read()
+        after = Path(self.trail_toml("aa")).read_text()
         data = read_toml(self.trail_toml("aa"))
         self.assertEqual(data["places_checked"], "2026-11-20")
         self.assertEqual(data["places_track"],
@@ -532,10 +533,10 @@ class ApplyTest(unittest.TestCase):
                 self.assertIn(line, after.splitlines(), line)
 
     def test_apply_leaves_a_trail_with_no_track_alone_for_a_person_to_place(self):
-        before = open(self.trail_toml("zz"), "rb").read()
+        before = Path(self.trail_toml("zz")).read_bytes()
         written = P.apply(self.pjson, self.root, "2026-11-20")
         self.assertNotIn("zz", written)
-        self.assertEqual(open(self.trail_toml("zz"), "rb").read(), before)
+        self.assertEqual(Path(self.trail_toml("zz")).read_bytes(), before)
 
     def test_apply_adds_one_history_entry_naming_place_with_no_distance_in_it(self):
         P.apply(self.pjson, self.root, "2026-11-20")
@@ -549,11 +550,11 @@ class ApplyTest(unittest.TestCase):
 
     def test_a_rerun_that_only_changes_km_adds_no_history_and_keeps_the_stamp_date_rule(self):
         P.apply(self.pjson, self.root, "2026-11-20")
-        data = json.load(open(self.pjson))
+        data = json.loads(Path(self.pjson).read_text())
         data["per_trail"]["aa"][0]["km"] += 1.25
         data["per_place"]["park/alpha-park"]["trails"][0]["km"] += 1.25
         p2 = os.path.join(self.pdir, "proposal2.json")
-        json.dump(data, open(p2, "w"))
+        Path(p2).write_text(json.dumps(data))
         P.apply(p2, self.root, "2026-12-01")
         rec = read_toml(self.trail_toml("aa"))
         self.assertEqual(len(rec["history"]), 2)  # no new entry
@@ -562,10 +563,10 @@ class ApplyTest(unittest.TestCase):
 
     def test_a_rerun_that_adds_or_removes_a_place_adds_history(self):
         P.apply(self.pjson, self.root, "2026-11-20")
-        data = json.load(open(self.pjson))
+        data = json.loads(Path(self.pjson).read_text())
         data["per_trail"]["aa"] = []
         p2 = os.path.join(self.pdir, "proposal2.json")
-        json.dump(data, open(p2, "w"))
+        Path(p2).write_text(json.dumps(data))
         P.apply(p2, self.root, "2026-12-01")
         rec = read_toml(self.trail_toml("aa"))
         self.assertEqual(len(rec["history"]), 3)
@@ -599,17 +600,17 @@ class ApplyTest(unittest.TestCase):
     def test_a_reviewed_where_in_the_registry_survives_a_rerun(self):
         P.apply(self.pjson, self.root, "2026-11-20")
         path = os.path.join(self.root, "places.toml")
-        text = open(path).read()
+        text = Path(path).read_text()
         self.assertIn('where = ["WY"]', text)
-        open(path, "w").write(text.replace('where = ["WY"]', 'where = ["MT", "WY"]'))
+        Path(path).write_text(text.replace('where = ["WY"]', 'where = ["MT", "WY"]'))
         P.apply(self.pjson, self.root, "2026-12-01")
         self.assertEqual(read_toml(path)["place"][0]["where"], ["MT", "WY"])
 
     def test_a_reviewed_label_and_preposition_survive_a_rerun(self):
         P.apply(self.pjson, self.root, "2026-11-20")
         path = os.path.join(self.root, "places.toml")
-        text = open(path).read()
-        open(path, "w").write(text.replace('name = "Alpha Park"',
+        text = Path(path).read_text()
+        Path(path).write_text(text.replace('name = "Alpha Park"',
                                            'name = "Alpha Park"\nlabel = "National park"\nprep = "along the"'))
         P.apply(self.pjson, self.root, "2026-12-01")
         entry = read_toml(path)["place"][0]
@@ -632,10 +633,10 @@ class ApplyTest(unittest.TestCase):
 
     def test_a_second_apply_of_the_same_proposal_leaves_every_record_byte_identical(self):
         P.apply(self.pjson, self.root, "2026-11-20")
-        before = {t: open(self.trail_toml(t)).read() for t in ("aa", "bb", "cc")}
+        before = {t: Path(self.trail_toml(t)).read_text() for t in ("aa", "bb", "cc")}
         self.assertEqual(P.apply(self.pjson, self.root, "2026-11-20"), [])
         for t, text in before.items():
-            self.assertEqual(open(self.trail_toml(t)).read(), text)
+            self.assertEqual(Path(self.trail_toml(t)).read_text(), text)
 
     def test_stated_many_writes_every_place_with_one_history_entry(self):
         P.apply(self.pjson, self.root, "2026-11-20")

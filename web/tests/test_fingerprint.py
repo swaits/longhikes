@@ -32,8 +32,9 @@ class NamesTest(unittest.TestCase):
             self.assertEqual(address, f"/immutable/{stem}.{digest}{ext}")
 
     def test_other_assets_keep_their_address(self):
-        for path in ("/assets/og.png", "/assets/favicon.svg", "/assets/map/outdoor.json",
-                     "/assets/vendor/maplibre-gl/LICENSE.txt"):
+        for path in ("/assets/og.png", "/assets/favicon.svg", "/assets/crest.svg",
+                     "/assets/lockup.svg", "/assets/lockup-reverse.svg",
+                     "/assets/map/outdoor.json", "/assets/vendor/maplibre-gl/LICENSE.txt"):
             self.assertEqual(fingerprint.url(path), path)
 
     def test_every_file_exists_and_names_are_unique(self):

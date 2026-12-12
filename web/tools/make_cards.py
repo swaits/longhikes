@@ -41,9 +41,10 @@ from olt import cards, records, site as site_mod  # noqa: E402
 
 W, H = 1200, 630
 SCALE = 2  # drawn at twice the size, then reduced, for smooth edges
-CREAM, RED, INK, MUTED = "#f6f2e8", "#b3261e", "#272e29", "#4d564f"
+CREAM, RED, INK, MUTED = "#fbf6e9", "#a23b1b", "#153e35", "#465e52"
 MARGIN = 84
 FONTS = os.path.join(WEB, "assets", "fonts")
+MARK = os.path.join(WEB, "assets", "crest.svg")
 
 
 def load_fonts(tmp):
@@ -70,7 +71,7 @@ def mark(tmp):
     """The site's mark, 76 px, as a PIL image."""
     from PIL import Image
     png = subprocess.run(["rsvg-convert", "-w", str(76 * SCALE), "-h", str(76 * SCALE),
-                          os.path.join(WEB, "assets", "favicon.svg")], check=True, stdout=subprocess.PIPE).stdout
+                          MARK], check=True, stdout=subprocess.PIPE).stdout
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
@@ -384,7 +385,7 @@ def main(argv=None):
                 continue
             dst = os.path.join(out_dir, f"{tid}.png")
             map_json = os.path.join(args.site, "trails", tid, "map.json")
-            deps = [os.path.join(ROOT, tid, "trail.toml"), map_json, __file__]
+            deps = [os.path.join(ROOT, tid, "trail.toml"), map_json, MARK, __file__]
             newest = max((os.path.getmtime(p) for p in deps if os.path.isfile(p)), default=me)
             if not args.force and os.path.isfile(dst) and os.path.getmtime(dst) >= newest:
                 kept += 1
@@ -394,7 +395,8 @@ def main(argv=None):
     site_cfg = site_mod.from_file(os.path.join(WEB, "site.toml"))
     og = os.path.join(WEB, "assets", "og.png")
     if (not only
-            and (args.force or cards.stored_fingerprint(og) != cards.site_fingerprint(site_cfg))):
+            and (args.force or not os.path.isfile(og) or os.path.getmtime(og) < max(me, os.path.getmtime(MARK))
+                 or cards.stored_fingerprint(og) != cards.site_fingerprint(site_cfg))):
         with tempfile.TemporaryDirectory() as tmp2:
             draw_site_card(site_cfg, load_fonts(tmp2), mark(tmp2), og)
         print("site card drawn: web/assets/og.png")

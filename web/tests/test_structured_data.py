@@ -386,6 +386,7 @@ class CardsTest(unittest.TestCase):
             self.assertEqual(thumbs.png_size(card), (1200, 630), rec["id"])
             self.assertLess(os.path.getsize(card), 200_000, rec["id"])
             self.assertIn(rec["name"], meta(doc, "og:image:alt"))
+            self.assertEqual("its track" in meta(doc, "og:image:alt"), rec["derived"]["has_line"], rec["id"])
         self.assertEqual(meta(read("regions/index.html"), "og:image"), f"{BASE}/assets/og.png")
 
     def test_no_card_is_stale(self):

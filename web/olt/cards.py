@@ -32,7 +32,8 @@ def prepare(rec, out_dir, card_dir=CARD_DIR):
         return "", ""
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     shutil.copyfile(src, dest)
-    return f"/trails/{tid}/{CARD_NAME}", f"{rec['name']}: its track, and its length in miles and kilometres"
+    subject = "its track and length" if rec["derived"]["has_line"] else "its length"
+    return f"/trails/{tid}/{CARD_NAME}", f"{rec['name']}: {subject} in miles and kilometres"
 
 
 def card_name(rec):

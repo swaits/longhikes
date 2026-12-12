@@ -2605,4 +2605,1240 @@
       else manual();
     });
   });
+
+  /* 6. Compare two hikes & filtered-results trail navigation ----------------
+     Pure helpers (CompareModel, between the compare markers) format records
+     and validate journey state; web/tests/test_compare.py runs them under
+     node against the real records. Everything below enhances existing
+     .results-head, .entry[data-id] .entry__name a, and .trail-actions without
+     touching finder filtering/counting or making any network call on load. */
+
+  /* compare:begin */
+  var CompareModel = (function () {
+    var KM_MI = 1.609344;
+    var M_FT = 0.3048;
+    var numFmt = new Intl.NumberFormat('en-US');
+    var ID_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
+    var COUNTRIES = { US: 'United States', CA: 'Canada' };
+    var US_STATES = {
+      AK: 'Alaska', AL: 'Alabama', AR: 'Arkansas', AZ: 'Arizona', CA: 'California',
+      CO: 'Colorado', CT: 'Connecticut', DC: 'District of Columbia', DE: 'Delaware',
+      FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', IA: 'Iowa', ID: 'Idaho', IL: 'Illinois',
+      IN: 'Indiana', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', MA: 'Massachusetts',
+      MD: 'Maryland', ME: 'Maine', MI: 'Michigan', MN: 'Minnesota', MO: 'Missouri',
+      MS: 'Mississippi', MT: 'Montana', NC: 'North Carolina', ND: 'North Dakota',
+      NE: 'Nebraska', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NV: 'Nevada',
+      NY: 'New York', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania',
+      RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee',
+      TX: 'Texas', UT: 'Utah', VA: 'Virginia', VT: 'Vermont', WA: 'Washington',
+      WI: 'Wisconsin', WV: 'West Virginia', WY: 'Wyoming'
+    };
+    var CA_PROVINCES = {
+      AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick',
+      NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', NT: 'Northwest Territories',
+      NU: 'Nunavut', ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec',
+      SK: 'Saskatchewan', YT: 'Yukon'
+    };
+    var ALL_CANADA = 'all provinces and territories';
+    var SHAPES = { 'point-to-point': 'End to end', loop: 'Loop', network: 'Network' };
+    var WALKING = {
+      trail: 'On trail',
+      'trail-and-road': 'Trail and road',
+      'some-cross-country': 'Some cross-country',
+      'mostly-cross-country': 'Mostly cross-country'
+    };
+    var TERRAIN = {
+      alpine: 'Alpine', forest: 'Forest', desert: 'Desert', coast: 'Coast',
+      prairie: 'Prairie', canyon: 'Canyon', tundra: 'Tundra', lakes: 'Lakes', farmland: 'Farmland'
+    };
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+                  'July', 'August', 'September', 'October', 'November', 'December'];
+    var LINK_IS_TEXT = {
+      publisher: "The publisher's page for this book",
+      author: "The author's page for this guide",
+      library: 'Library record (out of print)',
+      seller: "Bookseller's page"
+    };
+    var GPX_STATUS = {
+      here: 'GPX to download here',
+      partial: 'Partial GPX to download here',
+      free: 'Free from its author',
+      sold: 'Sold by its author',
+      unpublished: 'Not published',
+      elsewhere: 'Not here, see the official site'
+    };
+    var ORG_CUT = /, who |, with | publishes |; (?=[a-z])| \((?=[a-z])| \((?=[^)]*geometry)/;
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function validUrl(url) {
+      return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+    }
+
+    function validId(id) {
+      return typeof id === 'string' && ID_RE.test(id);
+    }
+
+    function trailIdFromPath(pathname) {
+      var m = /^\/trails\/([a-z0-9][a-z0-9-]*)\/?$/.exec(String(pathname || ''));
+      return m ? m[1] : null;
+    }
+
+    function compareHashIds(hash) {
+      var m = /^#compare=([a-z0-9-]+),([a-z0-9-]+)$/.exec(String(hash || ''));
+      if (!m || m[1] === m[2]) return null;
+      return validId(m[1]) && validId(m[2]) ? [m[1], m[2]] : null;
+    }
+
+    function joinNames(names) {
+      var list = (names || []).filter(Boolean);
+      if (list.length <= 1) return list.join('');
+      return list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
+    }
+
+    function sentence(text) {
+      var t = String(text || '').replace(/\s+$/, '');
+      if (!t) return '';
+      return /[.!?]$/.test(t) ? t : t + '.';
+    }
+
+    function applyPick(ids, id, toggle) {
+      if (!validId(id)) return (ids || []).slice(0, 2);
+      var out = [];
+      (ids || []).forEach(function (x) {
+        if (validId(x) && out.indexOf(x) === -1 && out.length < 2) out.push(x);
+      });
+      var at = out.indexOf(id);
+      if (at !== -1) {
+        if (toggle !== false) out.splice(at, 1);
+      } else if (out.length < 2) {
+        out.push(id);
+      }
+      return out;
+    }
+
+    function regionName(code) {
+      if (code === ALL_CANADA) return 'All provinces and territories';
+      return US_STATES[code] || CA_PROVINCES[code] || String(code || '');
+    }
+
+    function regionCountry(code) {
+      if (code === ALL_CANADA || CA_PROVINCES[code]) return 'CA';
+      if (US_STATES[code]) return 'US';
+      return '';
+    }
+
+    function regionText(rec) {
+      var codes = Array.isArray(rec.regions) ? rec.regions : [];
+      var found = {};
+      if (rec.country) found[rec.country] = true;
+      codes.forEach(function (c) {
+        var rc = regionCountry(c);
+        if (rc) found[rc] = true;
+      });
+      var countries = [];
+      if (found.US) countries.push(COUNTRIES.US);
+      if (found.CA) countries.push(COUNTRIES.CA);
+      Object.keys(found).sort().forEach(function (k) {
+        if (k !== 'US' && k !== 'CA' && k) countries.push(k);
+      });
+      var placePart = joinNames(codes.map(regionName));
+      var countryPart = countries.join(' and ');
+      if (placePart && countryPart) return placePart + ', ' + countryPart;
+      return placePart || countryPart || '';
+    }
+
+    function fmtInt(n) {
+      return numFmt.format(Math.round(n));
+    }
+
+    function fmtKm(km) {
+      var n = Number(km);
+      if (!isFinite(n)) return '';
+      return Number.isInteger(n) ? numFmt.format(n) : numFmt.format(Math.round(n * 10) / 10);
+    }
+
+    function lengthParts(km, miOpt) {
+      var k = Number(km);
+      if (!isFinite(k) || k <= 0) return null;
+      var mi = miOpt != null && isFinite(Number(miOpt)) ? Number(miOpt) : k / KM_MI;
+      var whole = Number.isInteger(k);
+      var miText = (whole || mi >= 100) ? fmtInt(mi) + ' mi' : (Math.round(mi * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mi';
+      return { miText: miText, kmText: fmtKm(k) + ' km' };
+    }
+
+    function elevationParts(m) {
+      var n = Number(m);
+      if (!isFinite(n)) return null;
+      return { ftText: fmtInt(n / M_FT) + ' ft', mText: fmtInt(n) + ' m' };
+    }
+
+    function fmtDays(days) {
+      var arr = typeof days === 'number' ? [days] : Array.isArray(days) ? days : [];
+      arr = arr.filter(function (d) { return typeof d === 'number' && isFinite(d) && d > 0; });
+      if (!arr.length) return '';
+      var lo = Math.min.apply(null, arr), hi = Math.max.apply(null, arr);
+      var unit, a, b;
+      if (hi <= 14) {
+        unit = 'day'; a = Math.round(lo); b = Math.round(hi);
+      } else if (hi <= 63) {
+        unit = 'week'; a = Math.max(1, Math.round(lo / 7)); b = Math.max(1, Math.round(hi / 7));
+      } else {
+        unit = 'month'; a = Math.max(1, Math.round(lo / 30.44)); b = Math.max(1, Math.round(hi / 30.44));
+      }
+      if (a === b) {
+        var one = a + ' ' + unit + (a === 1 ? '' : 's');
+        return unit === 'day' ? one : 'about ' + one;
+      }
+      return a + ' to ' + b + ' ' + unit + 's';
+    }
+
+    function timeText(rec) {
+      var h = rec.hike || {};
+      var d = typeof h.days === 'number' ? [h.days] : Array.isArray(h.days) ? h.days : [];
+      d = d.filter(function (x) { return typeof x === 'number' && isFinite(x) && x > 0; });
+      var lo, hi, est = false;
+      if (d.length) {
+        lo = Math.min.apply(null, d);
+        hi = Math.max.apply(null, d);
+      } else {
+        var km = Number(rec.length_km);
+        if (!isFinite(km) || km <= 0) return '';
+        var cross = h.travel === 'some-cross-country' || h.travel === 'mostly-cross-country';
+        var slow = cross ? 12 : 20, fast = cross ? 20 : 30;
+        lo = Math.max(1, Math.ceil(km / fast));
+        hi = Math.max(1, Math.ceil(km / slow));
+        est = true;
+      }
+      var text = fmtDays([lo, hi]);
+      if (!text) return '';
+      if (est && text.indexOf('about') !== 0) text = 'about ' + text;
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function seasonText(rec) {
+      var h = rec.hike || {};
+      var phrase = String(h.season || '').trim();
+      if (phrase) {
+        phrase = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+      } else {
+        var ms = Array.isArray(h.months) ? h.months.filter(function (m) { return Number.isInteger(m) && m >= 1 && m <= 12; }) : [];
+        var uniq = [];
+        ms.slice().sort(function (a, b) { return a - b; }).forEach(function (m) { if (uniq.indexOf(m) === -1) uniq.push(m); });
+        if (!uniq.length) return '';
+        phrase = uniq.length === 12 ? 'All year' : joinNames(uniq.map(function (m) { return MONTHS[m - 1]; }));
+      }
+      var estimated = !!phrase && (h.season_basis === 'estimate' || !!String(h.season_method || '').trim());
+      if (!estimated || phrase.toLowerCase().indexOf('about') === 0) return phrase;
+      return 'About ' + (phrase.toLowerCase() === 'all year' ? 'all year' : phrase);
+    }
+
+    function samePage(a, b) {
+      function key(u) {
+        try {
+          var p = new URL(String(u || '').trim());
+          return p.hostname.toLowerCase().replace(/^www\./, '') + '|' + p.pathname.replace(/\/+$/, '') + '|' + p.search;
+        } catch (e) { return ''; }
+      }
+      var ka = key(a), kb = key(b);
+      return !!ka && ka === kb;
+    }
+
+    function urlHost(u) {
+      try {
+        return new URL(String(u || '').trim()).hostname.toLowerCase().replace(/^www\./, '');
+      } catch (e) { return ''; }
+    }
+
+    function orgName(text) {
+      var s = String(text || '').split(ORG_CUT)[0].trim();
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+    }
+
+    function soldGuidePage(rec, url) {
+      var guides = Array.isArray(rec.guide) ? rec.guide : [];
+      for (var i = 0; i < guides.length; i++) {
+        var g = guides[i];
+        if (!g || g.access !== 'purchase' || !validUrl(g.url)) continue;
+        if (samePage(g.url, url) || (urlHost(g.url) === urlHost(url) && (g.link_is === 'publisher' || g.link_is === 'seller'))) {
+          return g;
+        }
+      }
+      return null;
+    }
+
+    function officialLink(rec) {
+      var h = rec.hike || {};
+      var src = rec.source || {};
+      var guides = Array.isArray(rec.guide) ? rec.guide : [];
+      var links = Array.isArray(rec.link) ? rec.link : [];
+      if (validUrl(h.official_url)) {
+        var sold = soldGuidePage(rec, h.official_url);
+        if (sold) return { url: h.official_url, label: LINK_IS_TEXT[sold.link_is] || "The guide's page", isGuide: true };
+        return { url: h.official_url, label: 'Official site', isGuide: false };
+      }
+      if (validUrl(src.publisher_url)) {
+        var who = orgName(src.publisher);
+        return { url: src.publisher_url, label: who ? who + ' website' : "The trail's website", isGuide: false };
+      }
+      var isRoute = ((rec.derived && rec.derived.kind) || rec.kind) === 'route';
+      if (isRoute) {
+        for (var i = 0; i < guides.length; i++) {
+          if (guides[i] && validUrl(guides[i].url)) return { url: guides[i].url, label: "The route's guide", isGuide: true };
+        }
+      }
+      for (var j = 0; j < links.length; j++) {
+        if (links[j] && validUrl(links[j].url)) {
+          return { url: links[j].url, label: links[j].publisher || links[j].title || 'More information', isGuide: false };
+        }
+      }
+      return null;
+    }
+
+    function gpxCode(rec) {
+      var d = rec.derived || {};
+      var isRoute = (d.kind || rec.kind) === 'route';
+      if (d.has_line) {
+        var v = rec.verification || {};
+        var diff = v.difference_percent;
+        var isShort = !!(v.verified && diff != null && Math.abs(diff) > 15.0 && diff < 0);
+        return isShort ? 'partial' : 'here';
+      }
+      if (isRoute) {
+        var policy = (rec.route && rec.route.line_policy) || '';
+        return { open: 'free', sold: 'sold', withheld: 'unpublished' }[policy] || 'elsewhere';
+      }
+      return 'elsewhere';
+    }
+
+    function gpxText(rec) {
+      var status = gpxCode(rec);
+      var guides = Array.isArray(rec.guide) ? rec.guide : [];
+      if (status === 'sold') {
+        var sellsGpx = guides.some(function (g) {
+          return g && g.access === 'purchase' && /GPX|GPS/i.test((g.format || '') + ' ' + (g.title || ''));
+        });
+        return sellsGpx ? GPX_STATUS.sold : 'Not here, sold as a guide';
+      }
+      if (status === 'elsewhere') {
+        var off = officialLink(rec);
+        if (!off) return 'Not here';
+        var guideLabels = {
+          "The publisher's page for this book": 1,
+          "The author's page for this guide": 1,
+          'Library record (out of print)': 1,
+          "Bookseller's page": 1,
+          "The guide's page": 1,
+          "The route's guide": 1
+        };
+        return guideLabels[off.label] ? 'Not here, see the guide' : GPX_STATUS.elsewhere;
+      }
+      return GPX_STATUS[status] || '';
+    }
+
+    function shapeAndEnds(rec) {
+      var h = rec.hike || {};
+      var shape = SHAPES[h.shape] || '';
+      var start = String(h.start || '').trim();
+      var end = String(h.end || '').trim();
+      var ends = '';
+      if (h.shape === 'loop') ends = start ? 'Starts and ends at ' + start : 'Starts and ends at the same place';
+      else if (h.shape === 'network') ends = start ? 'Usual start: ' + start : 'Several ways to start and end';
+      else if (start && end) ends = start + ' to ' + end;
+      else ends = start || end;
+      return { shape: shape, ends: ends };
+    }
+
+    function normalize(rec, fallback) {
+      var fb = fallback || {};
+      if (!rec) {
+        return {
+          id: fb.id || '',
+          name: fb.name || fb.id || '',
+          shortName: fb.shortName || '',
+          href: fb.href || ('/trails/' + encodeURIComponent(fb.id || '') + '/'),
+          kind: fb.kind || 'trail',
+          kindLabel: fb.kind === 'route' ? 'Route' : 'Official trail',
+          isNational: !!fb.isNational,
+          byline: fb.byline || '',
+          plateSrc: fb.plateSrc || '',
+          plateAlt: fb.plateAlt || '',
+          regionText: fb.regionText || '',
+          length: lengthParts(fb.km, fb.mi),
+          timeText: fb.timeText || '',
+          seasonText: fb.seasonText || '',
+          shapeText: SHAPES[fb.shape] || '',
+          endsText: '',
+          travelText: WALKING[fb.walking] || '',
+          terrainText: (fb.terrain || []).map(function (t) { return TERRAIN[t]; }).filter(Boolean).join(', '),
+          gpxText: GPX_STATUS[fb.gpx] || fb.gpxText || '',
+          highPointName: '',
+          highPointM: null,
+          climbM: fb.climbM != null ? fb.climbM : null,
+          summary: fb.desc || '',
+          official: null,
+          guides: [],
+          links: []
+        };
+      }
+      var h = rec.hike || {};
+      var d = rec.derived || {};
+      var isRoute = (d.kind || rec.kind) === 'route';
+      var rInfo = rec.route || {};
+      var byline = isRoute
+        ? (rInfo.creator ? 'Route by ' + rInfo.creator + (rInfo.year ? ', ' + rInfo.year : '') : '')
+        : (rec.designation || '');
+      var se = shapeAndEnds(rec);
+      var elev = d.elevation || null;
+      var hpM = typeof h.high_point_m === 'number' ? h.high_point_m : (elev && elev.highest ? elev.highest.m : null);
+      var hpName = h.high_point || '';
+      var climbM = elev && typeof elev.ascent_m === 'number' ? elev.ascent_m : null;
+      var plateSrc = fb.plateSrc || '';
+      if (!plateSrc && d.files && d.files.shield) {
+        plateSrc = '/trails/' + encodeURIComponent(rec.id) + '/' + d.files.shield.split('/').pop();
+      }
+      var off = officialLink(rec);
+      var guides = (Array.isArray(rec.guide) ? rec.guide : []).filter(function (g) {
+        return g && validUrl(g.url) && (!off || g.url !== off.url);
+      }).map(function (g) {
+        return { url: g.url, label: [g.title, g.author].filter(Boolean).join(' · ') || 'Guide' };
+      });
+      var links = (Array.isArray(rec.link) ? rec.link : []).filter(function (l) {
+        return l && validUrl(l.url) && (!off || l.url !== off.url);
+      }).map(function (l) {
+        return { url: l.url, label: [l.title, l.publisher].filter(Boolean).join(' · ') || l.url };
+      });
+      return {
+        id: rec.id,
+        name: rec.name || fb.name || rec.id,
+        shortName: rec.short_name || fb.shortName || '',
+        href: '/trails/' + encodeURIComponent(rec.id) + '/',
+        kind: isRoute ? 'route' : 'trail',
+        kindLabel: isRoute ? 'Route' : 'Official trail',
+        isNational: rec.tier === 'national',
+        byline: byline,
+        plateSrc: plateSrc,
+        plateAlt: plateSrc ? (rec.name + ' logo') : '',
+        regionText: regionText(rec) || fb.regionText || '',
+        length: lengthParts(rec.length_km, d.length_mi),
+        timeText: timeText(rec) || fb.timeText || '',
+        seasonText: seasonText(rec) || fb.seasonText || '',
+        shapeText: se.shape,
+        endsText: se.ends,
+        travelText: WALKING[h.travel] || '',
+        terrainText: (Array.isArray(h.terrain) ? h.terrain : []).map(function (t) { return TERRAIN[t]; }).filter(Boolean).join(', '),
+        gpxText: gpxText(rec),
+        highPointName: hpName,
+        highPointM: hpM,
+        climbM: climbM,
+        summary: String(h.summary || fb.desc || '').trim(),
+        official: off,
+        guides: guides,
+        links: links
+      };
+    }
+
+    function isRelevantJourney(journey, currentId, historyState) {
+      if (!journey || !Array.isArray(journey.ids) || !validId(currentId)) return -1;
+      var at = journey.ids.indexOf(currentId);
+      if (at === -1) return -1;
+      if (journey.expectedId === currentId) return at;
+      if (historyState && historyState.oltJourney && historyState.oltTrailId === currentId) return at;
+      return -1;
+    }
+
+    return {
+      esc: esc,
+      validUrl: validUrl,
+      validId: validId,
+      trailIdFromPath: trailIdFromPath,
+      compareHashIds: compareHashIds,
+      applyPick: applyPick,
+      regionText: regionText,
+      lengthParts: lengthParts,
+      elevationParts: elevationParts,
+      fmtDays: fmtDays,
+      timeText: timeText,
+      seasonText: seasonText,
+      officialLink: officialLink,
+      gpxText: gpxText,
+      shapeAndEnds: shapeAndEnds,
+      sentence: sentence,
+      normalize: normalize,
+      isRelevantJourney: isRelevantJourney
+    };
+  })();
+  /* compare:end */
+
+  var COMPARE_KEY = 'lh-compare';
+  var JOURNEY_KEY = 'lh-journey';
+  var sessionMem = {};
+
+  function readSession(key) {
+    try {
+      var raw = window.sessionStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return sessionMem[key] || null;
+    }
+  }
+
+  function writeSession(key, value) {
+    sessionMem[key] = value;
+    try {
+      if (value == null) window.sessionStorage.removeItem(key);
+      else window.sessionStorage.setItem(key, JSON.stringify(value));
+    } catch (e) { /* storage blocked: lasts for this page only */ }
+  }
+
+  function loadCompareState() {
+    var st = readSession(COMPARE_KEY);
+    var ids = [];
+    if (st && Array.isArray(st.ids)) {
+      st.ids.forEach(function (id) { ids = CompareModel.applyPick(ids, id, false); });
+    }
+    return {
+      ids: ids,
+      choosing: !!(st && st.choosing),
+      names: (st && st.names && typeof st.names === 'object') ? st.names : {}
+    };
+  }
+
+  function saveCompareState(st) {
+    writeSession(COMPARE_KEY, { ids: st.ids.slice(0, 2), choosing: !!st.choosing, names: st.names || {} });
+  }
+
+  var compareState = loadCompareState();
+  var trailsPromise = null;
+  var trailsById = null;
+
+  function loadTrailsData() {
+    if (trailsById) return Promise.resolve(trailsById);
+    if (!trailsPromise) {
+      trailsPromise = fetch('/data/trails.json', { credentials: 'same-origin' })
+        .then(function (r) {
+          if (!r.ok) throw new Error(r.status);
+          return r.json();
+        })
+        .then(function (list) {
+          var map = {};
+          if (Array.isArray(list)) {
+            list.forEach(function (rec) { if (rec && rec.id) map[rec.id] = rec; });
+          }
+          trailsById = map;
+          return map;
+        })
+        .catch(function (err) {
+          trailsPromise = null;
+          throw err;
+        });
+    }
+    return trailsPromise;
+  }
+
+  function entryFallback(id) {
+    var li = entryFor(id);
+    if (!li) return null;
+    var d = li.dataset;
+    var nameLink = li.querySelector('.entry__name a');
+    var name = nameLink ? nameLink.textContent.trim() : id;
+    var href = nameLink ? nameLink.getAttribute('href') : ('/trails/' + encodeURIComponent(id) + '/');
+    var img = li.querySelector('.entry__plate img');
+    var descEl = li.querySelector('.entry__desc');
+    var whereEl = li.querySelector('.entry__where');
+    var timeEl = li.querySelector('.entry__time dd');
+    var seasonEl = li.querySelector('.entry__season dd');
+    var gpxEl = li.querySelector('.entry__line .line__status');
+    var byEl = li.querySelector('.entry__by');
+    var abbrEl = li.querySelector('.entry__abbr');
+    return {
+      id: id,
+      name: name,
+      shortName: abbrEl ? abbrEl.textContent.trim() : '',
+      href: href,
+      kind: d.kind || 'trail',
+      isNational: !!li.querySelector('.tag--nst'),
+      byline: byEl ? byEl.textContent.trim() : '',
+      plateSrc: img ? img.getAttribute('src') : '',
+      regionText: whereEl ? whereEl.textContent.trim() : '',
+      km: Number(d.km),
+      timeText: timeEl ? timeEl.textContent.replace(/\bestimate\b/i, '').trim() : '',
+      seasonText: seasonEl ? seasonEl.textContent.replace(/\bestimate\b/i, '').trim() : '',
+      shape: d.shape || '',
+      walking: d.walking || '',
+      terrain: (d.terrain || '').split(' ').filter(Boolean),
+      gpx: d.gpx || '',
+      gpxText: gpxEl ? gpxEl.textContent.trim() : '',
+      climbM: d.climb ? Number(d.climb) : null,
+      desc: descEl ? descEl.textContent.trim() : ''
+    };
+  }
+
+  function rememberName(id, name) {
+    if (id && name) compareState.names[id] = name;
+  }
+
+  /* Gather names of any entries already on this page. */
+  document.querySelectorAll('.entry[data-id]').forEach(function (li) {
+    var a = li.querySelector('.entry__name a');
+    if (a) rememberName(li.dataset.id, a.textContent.trim());
+  });
+
+  function labelOf(id) {
+    var li = entryFor(id);
+    if (li) {
+      var a = li.querySelector('.entry__name a');
+      if (a) return a.textContent.trim();
+    }
+    return compareState.names[id] || id;
+  }
+
+  /* Comparison view inside <main> ------------------------------------------- */
+  var mainEl = document.getElementById('main') || document.querySelector('main');
+  var compareViewEl = null;
+  var compareActive = false;
+  var compareTriggerEl = null;
+  var compareReturnY = 0;
+
+  function lenMarkup(parts) {
+    if (!parts) return '';
+    return '<span class="len len--inline"><span class="len__mi">' + CompareModel.esc(parts.miText) +
+      '</span><span class="len__km">' + CompareModel.esc(parts.kmText) + '</span></span>';
+  }
+
+  function elevMarkup(m) {
+    var parts = CompareModel.elevationParts(m);
+    if (!parts) return '';
+    return '<span class="len len--inline"><span class="len__mi">' + CompareModel.esc(parts.ftText) +
+      '</span><span class="len__km">' + CompareModel.esc(parts.mText) + '</span></span>';
+  }
+
+  function renderCompareCard(item) {
+    var e = CompareModel.esc;
+    var badges = '';
+    if (item.kind === 'route') badges += '<span class="tag tag--route">Route</span>';
+    else badges += '<span class="tag">Official trail</span>';
+    if (item.isNational) badges += '<span class="tag tag--nst">National Scenic Trail</span>';
+
+    var plate = item.plateSrc
+      ? '<div class="plate compare-card__plate"><img src="' + e(item.plateSrc) + '" alt="' + e(item.plateAlt) + '" loading="lazy" decoding="async"></div>'
+      : '';
+
+    var saveBtn = '<button class="button button--quiet save compare-card__save" type="button" data-save="' + e(item.id) +
+      '" aria-pressed="false"><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<path d="m12 2.9 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.2l-5.7 3 1.1-6.2-4.5-4.4 6.3-.9z"/></svg>' +
+      '<span class="save__word" aria-hidden="true">Save</span><span class="vh">Save ' + e(item.name) + '</span></button>';
+
+    var actions = '';
+    if (item.official && CompareModel.validUrl(item.official.url)) {
+      actions += '<a class="button button--primary" target="_blank" rel="noopener" href="' + e(item.official.url) + '">' +
+        e(item.official.label) + ' <span aria-hidden="true">↗</span></a>';
+    }
+    actions += '<a class="button button--quiet" href="' + e(item.href) + '">Full trail guide <span aria-hidden="true">→</span></a>';
+
+    var facts = [];
+    function addFact(label, htmlVal) {
+      if (htmlVal) facts.push('<div class="compare-fact"><dt>' + e(label) + '</dt><dd>' + htmlVal + '</dd></div>');
+    }
+    addFact('Region', e(item.regionText || 'Not on file'));
+    addFact('Distance', item.length ? lenMarkup(item.length) : '');
+    addFact('Typical time', e(item.timeText || 'Not on file'));
+    addFact('Season', e(item.seasonText || 'Not on file'));
+    var shapeVal = e(item.shapeText || 'Not on file');
+    if (item.endsText) shapeVal += '<small>' + e(item.endsText) + '</small>';
+    addFact('Shape', shapeVal);
+    addFact('Travel', e(item.travelText || 'Not on file'));
+    if (item.terrainText) addFact('Terrain', e(item.terrainText));
+    if (item.gpxText) addFact('GPX', e(item.gpxText));
+    if (item.highPointM != null) {
+      var hp = (item.highPointName ? e(item.highPointName) + ', ' : '') + elevMarkup(item.highPointM);
+      addFact('High point', hp);
+    }
+    if (item.climbM != null) addFact('Climb', elevMarkup(item.climbM));
+
+    var extraLinks = item.guides.concat(item.links).slice(0, 4).map(function (l) {
+      return '<li><a target="_blank" rel="noopener" href="' + e(l.url) + '">' + e(l.label) + ' ↗</a></li>';
+    }).join('');
+
+    return '<article class="compare-card" data-compare-id="' + e(item.id) + '">' +
+      '<div class="compare-card__top">' + plate +
+        '<div class="compare-card__head">' +
+          '<p class="compare-card__badges">' + badges + '</p>' +
+          '<h2 class="compare-card__name"><a href="' + e(item.href) + '">' + e(item.name) + '</a>' +
+            (item.shortName ? ' <span class="entry__abbr">' + e(item.shortName) + '</span>' : '') + '</h2>' +
+          (item.byline ? '<p class="compare-card__by">' + e(item.byline) + '</p>' : '') +
+        '</div>' +
+        saveBtn +
+      '</div>' +
+      '<p class="compare-card__actions">' + actions + '</p>' +
+      '<dl class="compare-card__facts">' + facts.join('') + '</dl>' +
+      (item.summary ? '<p class="compare-card__summary">' + e(item.summary) + '</p>' : '') +
+      (extraLinks ? '<div class="compare-card__more"><h3>Guides &amp; links</h3><ul>' + extraLinks + '</ul></div>' : '') +
+      '<p class="compare-card__foot"><a href="' + e(item.href) + '">Full record &amp; sources →</a>' +
+        ' <a href="/trails/' + encodeURIComponent(item.id) + '/trail.toml">TOML</a></p>' +
+    '</article>';
+  }
+
+  function ensureCompareView() {
+    if (compareViewEl || !mainEl) return compareViewEl;
+    compareViewEl = document.createElement('section');
+    compareViewEl.id = 'compare-view';
+    compareViewEl.className = 'container section compare-view';
+    compareViewEl.setAttribute('aria-labelledby', 'compare-view-title');
+    compareViewEl.hidden = true;
+    mainEl.insertBefore(compareViewEl, mainEl.firstChild);
+    compareViewEl.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-compare-close], [data-compare-reset], [data-compare-retry]') : null;
+      if (!btn) return;
+      if (btn.hasAttribute('data-compare-close')) {
+        closeCompare(false);
+      } else if (btn.hasAttribute('data-compare-reset')) {
+        compareState.ids = [];
+        compareState.choosing = false;
+        saveCompareState(compareState);
+        closeCompare(true);
+      } else if (btn.hasAttribute('data-compare-retry')) {
+        openCompare(compareState.ids, false);
+      }
+    });
+    return compareViewEl;
+  }
+
+  function setMainChildrenHidden(hide) {
+    if (!mainEl) return;
+    Array.prototype.forEach.call(mainEl.children, function (el) {
+      if (el === compareViewEl) return;
+      if (hide) {
+        if (!el.hidden) {
+          el.setAttribute('data-compare-hidden', '1');
+          el.hidden = true;
+        }
+      } else if (el.hasAttribute('data-compare-hidden')) {
+        el.removeAttribute('data-compare-hidden');
+        el.hidden = false;
+      }
+    });
+  }
+
+  function renderCompareContents(ids, byId, err) {
+    var view = ensureCompareView();
+    if (!view) return;
+    var onTrail = !!CompareModel.trailIdFromPath(window.location.pathname);
+    var backLabel = onTrail ? '← Back to trail' : '← Results';
+    var bar = '<div class="compare-view__bar">' +
+      '<button type="button" class="button button--quiet" data-compare-close>' + backLabel + '</button>' +
+      '<div class="compare-view__heading">' +
+        '<p class="kicker">Side by side</p>' +
+        '<h1 class="compare-view__title" id="compare-view-title" tabindex="-1">Compare two hikes</h1>' +
+      '</div>' +
+      '<button type="button" class="button button--quiet" data-compare-reset>Clear comparison</button>' +
+    '</div>';
+
+    var items = ids.map(function (id) {
+      var fb = entryFallback(id);
+      var rec = byId ? byId[id] : null;
+      if (!rec && !fb) return null;
+      if (rec) rememberName(rec.id, rec.name);
+      return CompareModel.normalize(rec, fb);
+    });
+
+    var body = '';
+    if (err && items.some(function (x) { return !x; })) {
+      body = '<div class="notice"><p>Could not load trail data for comparison.</p>' +
+        '<p><button type="button" class="button button--quiet" data-compare-retry>Try again</button></p></div>';
+    } else if (items.some(function (x) { return !x; })) {
+      body = '<p class="compare-view__loading" role="status">Loading trail details…</p>';
+    } else {
+      body = '<div class="compare-grid">' + items.map(renderCompareCard).join('') + '</div>';
+    }
+    view.innerHTML = bar + body;
+    syncSaved();
+  }
+
+  var compareRequestGen = 0;
+
+  function openCompare(ids, pushUrl) {
+    if (!mainEl || !ids || ids.length !== 2) return;
+    var clean = [];
+    ids.forEach(function (id) { clean = CompareModel.applyPick(clean, id, false); });
+    if (clean.length !== 2) return;
+
+    if (!compareActive) {
+      compareReturnY = window.scrollY || 0;
+      compareTriggerEl = document.activeElement;
+    }
+    compareState.ids = clean;
+    compareState.choosing = false;
+    saveCompareState(compareState);
+
+    var view = ensureCompareView();
+    setMainChildrenHidden(true);
+    view.hidden = false;
+    compareActive = true;
+    syncCompareUI();
+
+    if (pushUrl) {
+      var hash = '#compare=' + clean.map(encodeURIComponent).join(',');
+      if (window.location.hash !== hash) {
+        try {
+          window.history.pushState({ oltCompare: clean }, '', window.location.pathname + window.location.search + hash);
+        } catch (e) { /* ignore history restrictions */ }
+      }
+    }
+
+    var gen = ++compareRequestGen;
+    renderCompareContents(clean, trailsById, false);
+    window.scrollTo(0, 0);
+    var title = document.getElementById('compare-view-title');
+    if (title) title.focus({ preventScroll: true });
+
+    if (!trailsById) {
+      loadTrailsData().then(function (map) {
+        if (gen !== compareRequestGen || !compareActive) return;
+        renderCompareContents(clean, map, false);
+        saveCompareState(compareState);
+        syncCompareUI();
+      }, function () {
+        if (gen !== compareRequestGen || !compareActive) return;
+        renderCompareContents(clean, null, true);
+      });
+    }
+  }
+
+  function hideCompareView() {
+    if (!compareActive || !compareViewEl) return;
+    compareRequestGen += 1;
+    compareViewEl.hidden = true;
+    compareActive = false;
+    setMainChildrenHidden(false);
+    syncCompareUI();
+    window.scrollTo(0, compareReturnY);
+    if (compareTriggerEl && typeof compareTriggerEl.focus === 'function' && document.contains(compareTriggerEl) && compareTriggerEl.offsetParent !== null) {
+      compareTriggerEl.focus({ preventScroll: true });
+    } else {
+      var fallbackFocus = document.querySelector('[data-compare-toggle], [data-compare-from]');
+      if (fallbackFocus) fallbackFocus.focus({ preventScroll: true });
+    }
+    compareTriggerEl = null;
+  }
+
+  function closeCompare(clearPicks) {
+    if (clearPicks) {
+      compareState.ids = [];
+      compareState.choosing = false;
+      saveCompareState(compareState);
+    }
+    if (CompareModel.compareHashIds(window.location.hash)) {
+      if (window.history.state && window.history.state.oltCompare) {
+        window.history.back();
+        return;
+      }
+      try {
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      } catch (e) { /* ignore */ }
+    }
+    hideCompareView();
+  }
+
+  /* Listing page controls + dock + row checkboxes ------------------------- */
+  var dockEl = null;
+  var resultControls = [];
+
+  function ensureDock() {
+    if (dockEl) return dockEl;
+    dockEl = document.createElement('div');
+    dockEl.className = 'compare-dock';
+    dockEl.setAttribute('role', 'region');
+    dockEl.setAttribute('aria-label', 'Compare hikes');
+    dockEl.hidden = true;
+    dockEl.innerHTML =
+      '<div class="compare-dock__text" data-dock-text></div>' +
+      '<div class="compare-dock__actions">' +
+        '<button type="button" class="button button--primary compare-dock__go" data-dock-go hidden>Compare 2</button>' +
+        '<button type="button" class="button button--quiet compare-dock__clear" data-dock-clear hidden>Clear picks</button>' +
+        '<button type="button" class="button button--quiet compare-dock__done" data-dock-done>Done</button>' +
+      '</div>';
+    document.body.appendChild(dockEl);
+    dockEl.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      if (btn.hasAttribute('data-dock-go')) {
+        openCompare(compareState.ids, true);
+      } else if (btn.hasAttribute('data-dock-clear')) {
+        compareState.ids = [];
+        compareState.choosing = false;
+        saveCompareState(compareState);
+        syncCompareUI();
+      } else if (btn.hasAttribute('data-dock-done')) {
+        compareState.choosing = false;
+        saveCompareState(compareState);
+        syncCompareUI();
+      }
+    });
+    return dockEl;
+  }
+
+  var currentTrailId = CompareModel.trailIdFromPath(window.location.pathname);
+
+  function syncCompareUI() {
+    var ids = compareState.ids;
+    var choosing = compareState.choosing && ids.length < 2;
+    if (compareState.choosing && ids.length === 2) choosing = true;
+
+    resultControls.forEach(function (ctrl) {
+      var root = ctrl.root;
+      var showChecks = compareState.choosing;
+      root.classList.toggle('is-choosing', showChecks);
+      ctrl.toggle.setAttribute('aria-pressed', showChecks ? 'true' : 'false');
+      ctrl.toggle.classList.toggle('is-ready', ids.length === 2);
+      if (ids.length === 2) ctrl.toggle.textContent = 'Compare 2';
+      else if (showChecks) ctrl.toggle.textContent = 'Pick two · ' + ids.length + '/2';
+      else if (ids.length === 1) ctrl.toggle.textContent = 'Compare (1/2)';
+      else ctrl.toggle.textContent = 'Compare';
+      ctrl.clear.hidden = ids.length === 0;
+
+      root.querySelectorAll('.entry[data-id]').forEach(function (li) {
+        var id = li.dataset.id;
+        var picked = ids.indexOf(id) !== -1;
+        li.classList.toggle('is-picked', picked);
+        var box = li.querySelector('[data-compare-pick]');
+        if (box) {
+          box.checked = picked;
+          box.disabled = !picked && ids.length === 2;
+        }
+      });
+    });
+
+    /* Dock: visible on listing pages when choosing or when picks exist, hidden while comparing. */
+    if (resultControls.length && !compareActive && (compareState.choosing || ids.length > 0)) {
+      var dock = ensureDock();
+      dock.hidden = false;
+      document.body.classList.add('has-compare-dock');
+      var textEl = dock.querySelector('[data-dock-text]');
+      var goBtn = dock.querySelector('[data-dock-go]');
+      var clearBtn = dock.querySelector('[data-dock-clear]');
+      var doneBtn = dock.querySelector('[data-dock-done]');
+      if (ids.length === 2) {
+        textEl.textContent = labelOf(ids[0]) + ' vs ' + labelOf(ids[1]);
+        goBtn.hidden = false;
+        clearBtn.hidden = false;
+        doneBtn.hidden = true;
+      } else if (ids.length === 1) {
+        textEl.textContent = 'Picked 1/2: ' + labelOf(ids[0]) + ' · Pick one more';
+        goBtn.hidden = true;
+        clearBtn.hidden = false;
+        doneBtn.hidden = !compareState.choosing;
+      } else {
+        textEl.textContent = 'Pick two hikes to compare (0/2)';
+        goBtn.hidden = true;
+        clearBtn.hidden = true;
+        doneBtn.hidden = false;
+      }
+    } else if (dockEl) {
+      dockEl.hidden = true;
+      document.body.classList.remove('has-compare-dock');
+    }
+
+    /* Trail detail page .trail-actions Compare button */
+    if (currentTrailId) {
+      document.querySelectorAll('[data-compare-from]').forEach(function (btn) {
+        if (ids.length === 1 && ids[0] !== currentTrailId) {
+          btn.textContent = 'Compare with ' + labelOf(ids[0]);
+          btn.classList.add('is-ready');
+        } else if (ids.length === 1 && ids[0] === currentTrailId) {
+          btn.textContent = 'Picked to compare (1/2)';
+          btn.classList.remove('is-ready');
+        } else if (ids.length === 2 && ids.indexOf(currentTrailId) !== -1) {
+          btn.textContent = 'View comparison (2)';
+          btn.classList.add('is-ready');
+        } else {
+          btn.textContent = 'Compare';
+          btn.classList.remove('is-ready');
+        }
+      });
+    }
+  }
+
+  function initListingCompare() {
+    var pickTemplate = document.createElement('label');
+    pickTemplate.className = 'compare-pick';
+    var cbTpl = document.createElement('input');
+    cbTpl.type = 'checkbox';
+    cbTpl.className = 'compare-pick__input';
+    var boxTpl = document.createElement('span');
+    boxTpl.className = 'compare-pick__box';
+    boxTpl.setAttribute('aria-hidden', 'true');
+    pickTemplate.appendChild(cbTpl);
+    pickTemplate.appendChild(boxTpl);
+
+    document.querySelectorAll('.results').forEach(function (resultsRoot) {
+      var tools = resultsRoot.querySelector('.results-head .results-tools');
+      var entries = resultsRoot.querySelectorAll('.entry[data-id]');
+      if (!tools || !entries.length) return;
+
+      var clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'button button--quiet compare-clear';
+      clearBtn.setAttribute('data-compare-clear', '');
+      clearBtn.hidden = true;
+      clearBtn.textContent = 'Clear picks';
+
+      var toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'button button--quiet compare-toggle';
+      toggleBtn.setAttribute('data-compare-toggle', '');
+      toggleBtn.setAttribute('aria-pressed', 'false');
+      toggleBtn.textContent = 'Compare';
+
+      tools.appendChild(clearBtn);
+      tools.appendChild(toggleBtn);
+
+      entries.forEach(function (li) {
+        if (li.querySelector('[data-compare-pick]')) return;
+        var id = li.dataset.id;
+        var a = li.querySelector('.entry__name a');
+        var name = a ? a.textContent.trim() : id;
+        var lbl = pickTemplate.cloneNode(true);
+        var cb = lbl.querySelector('input');
+        cb.setAttribute('data-compare-pick', id);
+        cb.setAttribute('aria-label', 'Compare ' + name);
+        li.appendChild(lbl);
+      });
+
+      toggleBtn.addEventListener('click', function () {
+        if (compareState.ids.length === 2) {
+          openCompare(compareState.ids, true);
+          return;
+        }
+        compareState.choosing = !compareState.choosing;
+        saveCompareState(compareState);
+        syncCompareUI();
+      });
+
+      clearBtn.addEventListener('click', function () {
+        compareState.ids = [];
+        compareState.choosing = false;
+        saveCompareState(compareState);
+        syncCompareUI();
+      });
+
+      resultsRoot.addEventListener('change', function (e) {
+        var box = e.target && e.target.hasAttribute && e.target.hasAttribute('data-compare-pick') ? e.target : null;
+        if (!box) return;
+        var id = box.getAttribute('data-compare-pick');
+        rememberName(id, labelOf(id));
+        compareState.ids = CompareModel.applyPick(compareState.ids, id, true);
+        if (compareState.ids.length > 0) compareState.choosing = true;
+        saveCompareState(compareState);
+        syncCompareUI();
+      });
+
+      resultControls.push({ root: resultsRoot, toggle: toggleBtn, clear: clearBtn });
+    });
+  }
+
+  /* Record journey: remember ordered visible IDs + return URL from lists -- */
+  function visibleIdsIn(root) {
+    var ids = [], names = {};
+    (root || document).querySelectorAll('.entry[data-id]').forEach(function (li) {
+      if (li.hidden) return;
+      var ol = li.closest('ol.entries');
+      if (ol && ol.hidden) return;
+      var id = li.dataset.id;
+      if (!CompareModel.validId(id)) return;
+      ids.push(id);
+      var a = li.querySelector('.entry__name a');
+      if (a) names[id] = a.textContent.trim();
+    });
+    return { ids: ids, names: names };
+  }
+
+  function currentListReturnUrl() {
+    var hash = window.location.hash;
+    if (CompareModel.compareHashIds(hash)) hash = '';
+    return window.location.pathname + window.location.search + hash;
+  }
+
+  function captureJourney(root, clickedId) {
+    var info = visibleIdsIn(root);
+    if (info.ids.indexOf(clickedId) === -1) return;
+    writeSession(JOURNEY_KEY, {
+      ids: info.ids,
+      names: info.names,
+      returnUrl: currentListReturnUrl(),
+      expectedId: clickedId,
+      scrollY: window.scrollY || 0,
+      restoreScroll: false
+    });
+  }
+
+  function initListingJourney() {
+    if (currentTrailId) return;
+    var j = readSession(JOURNEY_KEY);
+    if (j && j.restoreScroll && j.returnUrl) {
+      var here = window.location.pathname + window.location.search;
+      if (j.returnUrl.split('#')[0] === here) {
+        var y = Number(j.scrollY) || 0;
+        j.restoreScroll = false;
+        writeSession(JOURNEY_KEY, j);
+        window.scrollTo(0, y);
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest ? e.target.closest('.entry[data-id] .entry__name a') : null;
+      if (a) {
+        var li = a.closest('.entry[data-id]');
+        var root = li ? li.closest('.results') : null;
+        if (li && root) captureJourney(root, li.dataset.id);
+        return;
+      }
+      var mapLink = e.target.closest ? e.target.closest('.maplibregl-popup-content a[href^="/trails/"]') : null;
+      if (mapLink) {
+        var tid = CompareModel.trailIdFromPath(mapLink.pathname);
+        var results = document.querySelector('.results');
+        if (tid && results) captureJourney(results, tid);
+      }
+    });
+  }
+
+  function initTrailDetail() {
+    if (!currentTrailId) return;
+    var h1 = document.querySelector('.titleblock h1');
+    var trailName = h1 ? h1.textContent.trim() : currentTrailId;
+    rememberName(currentTrailId, trailName);
+
+    /* 1. Compare from detail (.trail-actions) */
+    var actions = document.querySelector('.trail-actions');
+    if (actions && !actions.querySelector('[data-compare-from]')) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'button button--quiet trail-actions__compare';
+      btn.setAttribute('data-compare-from', currentTrailId);
+      btn.textContent = 'Compare';
+      btn.addEventListener('click', function () {
+        var ids = compareState.ids;
+        if (ids.length === 1 && ids[0] !== currentTrailId) {
+          var pair = [ids[0], currentTrailId];
+          compareState.ids = pair;
+          compareState.choosing = false;
+          saveCompareState(compareState);
+          openCompare(pair, true);
+          return;
+        }
+        if (ids.length === 2 && ids.indexOf(currentTrailId) !== -1) {
+          openCompare(ids, true);
+          return;
+        }
+        compareState.ids = [currentTrailId];
+        compareState.choosing = true;
+        rememberName(currentTrailId, trailName);
+        saveCompareState(compareState);
+        var j = readSession(JOURNEY_KEY);
+        window.location.href = (j && j.returnUrl) ? j.returnUrl : '/';
+      });
+      actions.appendChild(btn);
+    }
+
+    /* 2. Previous / Next / Back to filtered results (only on relevant journeys) */
+    var journey = readSession(JOURNEY_KEY);
+    var at = CompareModel.isRelevantJourney(journey, currentTrailId, window.history.state);
+    if (at === -1) return;
+
+    try {
+      var nextState = Object.assign({}, window.history.state || {}, { oltJourney: true, oltTrailId: currentTrailId });
+      window.history.replaceState(nextState, '');
+    } catch (e) { /* ignore */ }
+    if (journey.expectedId) {
+      journey.expectedId = '';
+      writeSession(JOURNEY_KEY, journey);
+    }
+
+    var trailHead = document.querySelector('.trail-head');
+    if (!trailHead || trailHead.querySelector('.journey-bar')) return;
+
+    var bar = document.createElement('nav');
+    bar.className = 'journey-bar';
+    bar.setAttribute('aria-label', 'Results navigation');
+
+    var back = document.createElement('a');
+    back.className = 'journey-bar__back';
+    back.href = journey.returnUrl || '/';
+    back.textContent = '← Results';
+    back.addEventListener('click', function () {
+      var cur = readSession(JOURNEY_KEY);
+      if (cur) {
+        cur.restoreScroll = true;
+        writeSession(JOURNEY_KEY, cur);
+      }
+    });
+    bar.appendChild(back);
+
+    var ids = journey.ids;
+    var names = journey.names || {};
+    if (ids.length > 1) {
+      var steps = document.createElement('div');
+      steps.className = 'journey-bar__steps';
+
+      function stepLink(targetId, label, prefix) {
+        var link = document.createElement('a');
+        link.className = 'journey-bar__step';
+        link.href = '/trails/' + encodeURIComponent(targetId) + '/';
+        link.textContent = label;
+        link.setAttribute('aria-label', prefix + ': ' + (names[targetId] || targetId));
+        link.addEventListener('click', function () {
+          var cur = readSession(JOURNEY_KEY);
+          if (cur) {
+            cur.expectedId = targetId;
+            writeSession(JOURNEY_KEY, cur);
+          }
+        });
+        return link;
+      }
+
+      if (at > 0) steps.appendChild(stepLink(ids[at - 1], '‹ Prev', 'Previous hike'));
+      var pos = document.createElement('span');
+      pos.className = 'journey-bar__pos';
+      pos.textContent = (at + 1) + ' of ' + ids.length;
+      steps.appendChild(pos);
+      if (at < ids.length - 1) steps.appendChild(stepLink(ids[at + 1], 'Next ›', 'Next hike'));
+      bar.appendChild(steps);
+    }
+
+    var crumb = trailHead.querySelector('.breadcrumb');
+    if (crumb && crumb.nextSibling) trailHead.insertBefore(bar, crumb.nextSibling);
+    else trailHead.insertBefore(bar, trailHead.firstChild);
+  }
+
+  function syncCompareFromHash() {
+    var hashIds = CompareModel.compareHashIds(window.location.hash);
+    if (hashIds) {
+      openCompare(hashIds, false);
+    } else if (compareActive) {
+      hideCompareView();
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && compareActive) {
+      e.preventDefault();
+      closeCompare(false);
+    }
+  });
+  window.addEventListener('popstate', syncCompareFromHash);
+  window.addEventListener('hashchange', syncCompareFromHash);
+
+  initListingCompare();
+  initListingJourney();
+  initTrailDetail();
+  syncCompareUI();
+  syncCompareFromHash();
 })();

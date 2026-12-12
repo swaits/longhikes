@@ -699,7 +699,7 @@ def overview_map(recs, label, *, wide=False, scope="", saved=False, place=None):
         return Markup(f'<p class="note">Only {names} {"has" if len(ids) == 1 else "have"} a GPX here '
                       'or a known start or end, so no map of them all is drawn. '
                       'Each trail&rsquo;s page says where to get a track.</p>')
-    ids_attr = "" if scope == "all" else f' data-ids="{esc(" ".join(ids))}"'
+    ids_attr = f' data-drawable="{esc(" ".join(ids))}"' if scope == "all" else f' data-ids="{esc(" ".join(ids))}"'
     n = len(track_ids(recs))
     sketches = sketch_records(recs)
     # The legend names only what this map draws; the home page's map, which the
@@ -711,7 +711,7 @@ def overview_map(recs, label, *, wide=False, scope="", saved=False, place=None):
     if scope == "all" or any(common.is_route(r) for r in drawn):
         legend.append(f"<li>{common.SWATCH_ROUTE}Route</li>")
     if sketches:
-        legend.append(f"<li>{common.SWATCH_SKETCH}No GPX here: start and end only</li>")
+        legend.append(f"<li>{common.SWATCH_SKETCH}No GPX here: endpoint markers only</li>")
     legend = "\n      ".join(legend)
     sentences = []
     if n:
@@ -721,14 +721,12 @@ def overview_map(recs, label, *, wide=False, scope="", saved=False, place=None):
     if sketches:
         s = len(sketches)
         sentences.append(f'{s} trail{"s" if s != 1 else ""} with no GPX here '
-                         f'{"are" if s != 1 else "is"} shown as a dotted straight line between '
-                         'their start and end, or a ring for a loop, which starts and ends in one place. '
-                         'That is not the trail&rsquo;s path.')
+                         f'{"are" if s != 1 else "is"} shown by endpoint markers at their start and end '
+                         '(or one marker for a loop). That is not the trail&rsquo;s path.')
     if saved:
         sentences = ["Tracks are simplified for display. Select one for its name.",
-                     "A trail with no GPX here is shown by its start and end only: dots straight from one "
-                     "to the other, or a ring for a loop."]
-        ids_attr += f' data-drawable="{esc(" ".join(ids))}"'
+                     "A trail with no GPX here is shown by endpoint markers at its start and end only, "
+                     "or one marker for a loop."]
     sentences.append("Each trail&rsquo;s page names its source, credit and licence. "
                      "Base map: OpenFreeMap, &copy;&nbsp;OpenMapTiles, data &copy;&nbsp;OpenStreetMap contributors.")
     # The tracks are drawn into the page, on the ground the live map opens on (olt/sketch.py). The
@@ -772,6 +770,23 @@ def frame_ratio(fr):
     return max(RATIO_MIN, min(RATIO_MAX, plane.w / plane.h if plane.h else RATIO_MAX))
 
 
+def _browse_bar(has_finder):
+    """The view toolbar above the map and rows: List / Split / Map, mapped vs total, and Saved filter."""
+    saved_btn = (
+        f'\n    <button class="browse__saved" type="button" data-saved-filter aria-pressed="false" aria-label="Filter to saved trails">'
+        f'{common.ICON_STAR}<span class="browse__saved-label">Saved</span>'
+        f'<span class="browse__saved-count" data-saved-filter-count hidden></span></button>'
+    ) if has_finder else ""
+    return f"""<div class="browse__bar js-only" data-browse-bar>
+    <div class="browse__switch" role="group" aria-label="Results view">
+      <button type="button" data-view-mode="list" aria-pressed="false">List</button>
+      <button type="button" data-view-mode="both" aria-pressed="true">Split</button>
+      <button type="button" data-view-mode="map" aria-pressed="false">Map</button>
+    </div>
+    <p class="browse__coverage" data-browse-coverage></p>{saved_btn}
+  </div>"""
+
+
 def browse_view(listing, map_html, *, about="", about_title="", about_id="about-these"):
     """The body of every page that shows a set of trails: the rows, with their map.
 
@@ -781,7 +796,10 @@ def browse_view(listing, map_html, *, about="", about_title="", about_id="about-
     map is a note) is the rows alone, with the note under them (style.css .browse)."""
     has_map = 'class="mapfig' in str(map_html)
     if has_map:
+        has_finder = "data-finder" in str(listing)
+        note = '\n  <p class="browse__saved-note" data-saved-note hidden role="status"></p>' if has_finder else ""
         grid = f"""<div class="browse">
+  {_browse_bar(has_finder)}{note}
   <div class="browse__map" id="map">{map_html}</div>
   <div class="browse__list" id="browse-list">{listing}</div>
 </div>"""

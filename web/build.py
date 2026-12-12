@@ -107,22 +107,17 @@ def multiline_feature(parts, props):
 
 
 def sketch_features(rec):
-    """GeoJSON features sketching a trail with no track from its start and
-    end points, or the one on file: a straight LineString when both are known, and a MultiPoint
-    for the rings at the ends. Marked sketch, never a track: no download,
-    no GPX status and no elevation ever come from these."""
+    """GeoJSON feature sketching a trail with no track from its start and
+    end points, or the one on file: a MultiPoint for the endpoint markers.
+    Never a connecting line, never a track: no download, no GPX status and no
+    elevation ever come from these."""
     points = hike.sketch_points(rec)
     if not points:
         return []
     props = {"id": rec["id"], "name": rec["name"], "kind": rec["derived"]["kind"],
              "country": rec["country"], "length_km": rec["length_km"], "sketch": True}
-    features = []
-    if len(points) == 2:
-        features.append({"type": "Feature", "properties": dict(props),
-                         "geometry": {"type": "LineString", "coordinates": points}})
-    features.append({"type": "Feature", "properties": dict(props),
-                     "geometry": {"type": "MultiPoint", "coordinates": points}})
-    return features
+    return [{"type": "Feature", "properties": dict(props),
+             "geometry": {"type": "MultiPoint", "coordinates": points}}]
 
 
 def termini_features(rec):

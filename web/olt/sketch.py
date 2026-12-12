@@ -182,12 +182,11 @@ def svg(features, fr, *, route_main=False, ident=False):
         rid = f' data-id="{props["id"]}"' if ident and props.get("id") else ""
         route = props.get("kind") == "route" or (route_main and (props.get("role") == "main" or props.get("sketch")))
         sketch = bool(props.get("sketch"))
-        d = _path(plane, _parts(f), tol=tol if not sketch else 0.0)
+        d = "" if sketch else _path(plane, _parts(f), tol=tol)
         if d:
-            if not sketch and not many:
+            if not many:
                 casings.append(f'<path class="fallback__casing" d="{d}"{rid}/>')
-            mod = (" fallback__line--sketch" + (" fallback__line--sketch-route" if route else "")) if sketch \
-                else " fallback__line--alternate" if props.get("role") == "alternate" \
+            mod = " fallback__line--alternate" if props.get("role") == "alternate" \
                 else " fallback__line--route" if route else ""
             lines.append(f'<path class="fallback__line{mod}" d="{d}"{rid}/>')
         for pt in _points(f):

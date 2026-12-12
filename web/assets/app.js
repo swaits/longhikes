@@ -765,18 +765,19 @@
       svg.appendChild(p);
     }
     path('fallback__grat', grat);
-    var drawn = fc.features.map(function (f) {
+    var drawn = fc.features.filter(function (f) {
+      return !(f.properties || {}).sketch;
+    }).map(function (f) {
       var d = linesOf(f).map(function (line) {
         return 'M' + line.map(function (p) { return x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join('L');
       }).join('');
       var p = f.properties || {};
-      var isRoute = p.kind === 'route' || (routeMain && (p.role === 'main' || p.sketch));
-      var mod = p.sketch ? ' fallback__line--sketch' + (isRoute ? ' fallback__line--sketch-route' : '')
-        : p.role === 'alternate' ? ' fallback__line--alternate'
+      var isRoute = p.kind === 'route' || (routeMain && p.role === 'main');
+      var mod = p.role === 'alternate' ? ' fallback__line--alternate'
         : isRoute ? ' fallback__line--route' : '';
-      return { d: d, mod: mod, id: p.id || '', sketch: !!p.sketch };
+      return { d: d, mod: mod, id: p.id || '' };
     }).filter(function (l) { return l.d; });
-    drawn.filter(function (l) { return !l.sketch; }).forEach(function (l) { path('fallback__casing', l.d, l.id); });
+    drawn.forEach(function (l) { path('fallback__casing', l.d, l.id); });
     drawn.forEach(function (l) { path('fallback__line' + l.mod, l.d, l.id); });
     fc.features.forEach(function (f) {
       var p = f.properties || {};
@@ -873,12 +874,10 @@
     if (kind === 'overview') {
       return [
         { id: 'olt-casing', color: '--casing', width: [3, 4, 9, 9], filter: NOT_SKETCH },
-        { id: 'olt-hi', color: '--ink', width: [3, 7, 9, 11], filter: ['==', ['get', 'id'], ''] },
-        { id: 'olt-hi-point', type: 'circle', stroke: '--ink', strokeWidth: 3, radius: [3, 5, 9, 9], filter: ['==', ['get', 'id'], ''] },
+        { id: 'olt-hi', color: '--ink', width: [3, 7, 9, 11], filter: ['all', NOT_SKETCH, ['==', ['get', 'id'], '']] },
+        { id: 'olt-hi-point', type: 'circle', stroke: '--ink', strokeWidth: 3, radius: [3, 5, 9, 9], filter: ['all', IS_SKETCH, ['==', ['get', 'id'], '']] },
         { id: 'olt-line', color: '--trail', width: [3, 1.6, 9, 4], filter: ['all', NOT_SKETCH, ['!=', ['get', 'kind'], 'route']], hit: true },
         { id: 'olt-route', color: '--route', width: [3, 1.6, 9, 4], dash: [1.6, 1.1], filter: ['all', NOT_SKETCH, ['==', ['get', 'kind'], 'route']], hit: true },
-        { id: 'olt-sketch', color: '--trail', width: [3, 2, 9, 3.5], dash: [0, 2], cap: 'round', filter: ['all', IS_SKETCH, ['!=', ['get', 'kind'], 'route']], hit: true },
-        { id: 'olt-sketch-route', color: '--route', width: [3, 2, 9, 3.5], dash: [0, 2], cap: 'round', filter: ['all', IS_SKETCH, ['==', ['get', 'kind'], 'route']], hit: true },
         { id: 'olt-sketch-points', type: 'circle', strokeByKind: true, strokeWidth: 2, radius: [3, 3, 9, 6], filter: IS_SKETCH, hit: true }
       ];
     }
@@ -985,11 +984,16 @@
     var routeMain = fig.dataset.route === 'yes';
     var defs = layerDefs(kind, routeMain);
     var onlyIds = (fig.dataset.ids || '').trim().split(/\s+/).filter(Boolean);
+    var drawableSet = {};
+    ((fig.dataset.drawable || fig.dataset.ids || '').trim().split(/\s+/).filter(Boolean)).forEach(function (id) {
+      drawableSet[id] = true;
+    });
     /* A trail page's map: fetch its outdoor style now, beside the track data. */
     var outdoorUrl = kind === 'overview' ? '' : (fig.dataset.outdoor || '');
-    var entry = { kind: kind, map: null, fc: null, defs: defs, fallback: fallback,
-                  visibleIds: onlyIds.length ? onlyIds : null, ready: false,
-                  mapStarted: false, fullBounds: null, boundsById: null };
+    var entry = { kind: kind, fig: fig, browse: fig.closest('.browse'), map: null, fc: null, defs: defs, fallback: fallback,
+                  visibleIds: onlyIds.length ? onlyIds : null, drawable: drawableSet, ready: false,
+                  mapStarted: false, needsFit: false, fullBounds: null, boundsById: null,
+                  isMapped: function (id) { return entry.boundsById ? !!entry.boundsById[id] : !!entry.drawable[id]; } };
     maps.push(entry);
 
     var bbox = (fig.dataset.bbox || '').split(',').map(Number);
@@ -1144,6 +1148,7 @@
           });
         }
         redrawFallback();
+        if (entry.browse && entry.browse._updateCoverage) entry.browse._updateCoverage();
         return fc;
       })
       .catch(function () {
@@ -1197,6 +1202,7 @@
         options.bounds = [[bbox[0], bbox[1]], [bbox[2], bbox[3]]];
         options.fitBoundsOptions = { padding: 32 };
       }
+      var startedHidden = !host.clientWidth || !host.clientHeight;
       var map = new maplibregl.Map(options);
       entry.map = map;
       map.touchZoomRotate.disableRotation();
@@ -1253,6 +1259,14 @@
         if (!fc) return;
         clearTimeout(timer);
         dress();
+        if (host.clientWidth && host.clientHeight) {
+          if (startedHidden) {
+            map.resize();
+            if (frame) map.fitBounds([[frame[0], frame[1]], [frame[2], frame[3]]], { padding: 0, animate: false });
+          }
+        } else {
+          entry.needsFit = true;
+        }
         if (!bbox) {
           bbox = bboxOf(fc);
           entry.fullBounds = bbox.slice();
@@ -1285,6 +1299,21 @@
         collapseAttribution();
         if (entry.visibleIds) setVisible(entry, entry.visibleIds);
         if (kind === 'overview') wireOverview(entry, map, defs);
+        entry.onShow = function (immediate) {
+          if (!entry.ready) { redrawFallback(); return; }
+          if (!entry.map || !host.clientWidth || !host.clientHeight) return;
+          entry.map.resize();
+          if (entry.kind === 'overview') {
+            var ids = entry.visibleIds || entry.initialIds || Object.keys(entry.boundsById || {});
+            fitToVisible(entry, ids, immediate || entry.needsFit);
+            entry.needsFit = false;
+          } else if (bbox) {
+            var target = entry.frame || bbox;
+            entry.map.fitBounds([[target[0], target[1]], [target[2], target[3]]],
+              { padding: entry.frame ? 0 : 32, animate: false });
+          }
+          reveal();
+        };
         if (current === 'outdoor') showElevation(map);
         if (base) {
           switcher = basemapControl();
@@ -1376,8 +1405,8 @@
   function highlight(id) {
     maps.forEach(function (m) {
       if (!m.map || !m.ready) return;
-      if (m.map.getLayer('olt-hi')) m.map.setFilter('olt-hi', ['==', ['get', 'id'], id || '']);
-      if (m.map.getLayer('olt-hi-point')) m.map.setFilter('olt-hi-point', ['==', ['get', 'id'], id || '']);
+      if (m.map.getLayer('olt-hi')) m.map.setFilter('olt-hi', ['all', NOT_SKETCH, ['==', ['get', 'id'], id || '']]);
+      if (m.map.getLayer('olt-hi-point')) m.map.setFilter('olt-hi-point', ['all', IS_SKETCH, ['==', ['get', 'id'], id || '']]);
     });
     document.querySelectorAll('.entry.is-highlit').forEach(function (li) { li.classList.remove('is-highlit'); });
     if (id) {
@@ -1391,7 +1420,11 @@
     /* The trail the open popup is about, so that it closes when the filters
        leave that trail out, and its length follows the units. */
     var shown = null;
-    popup.on('close', function () { shown = null; });
+    var selectedId = '';
+    popup.on('close', function () {
+      shown = null;
+      if (selectedId) { selectedId = ''; highlight(''); }
+    });
     entry.closePopupUnless = function (set) { if (shown && !set[shown.id]) popup.remove(); };
     document.addEventListener('olt:units', function () { if (shown) shown.meta.textContent = shown.text(); });
     var hitIds = defs.filter(function (d) { return d.hit; }).map(function (d) { return d.id; });
@@ -1447,20 +1480,21 @@
       var f = nearestFeature(e);
       var id = f ? f.properties.id : '';
       map.getCanvas().style.cursor = f ? 'pointer' : '';
-      if (id !== overId) { overId = id; highlight(id); }
+      if (id !== overId) { overId = id; highlight(id || selectedId); }
     });
     map.on('mouseout', function () {
       map.getCanvas().style.cursor = '';
-      if (overId) { overId = ''; highlight(''); }
+      if (overId) { overId = ''; highlight(selectedId); }
     });
     map.on('click', function (e) {
       var hit = nearestFeature(e);
       if (!hit) return;
       e.features = [hit];
       var p = e.features[0].properties;
+      var href = '/trails/' + encodeURIComponent(p.id) + '/';
       var box = document.createElement('div');
       var a = document.createElement('a');
-      a.href = '/trails/' + encodeURIComponent(p.id) + '/';
+      a.href = href;
       a.textContent = p.name;
       var meta = document.createElement('p');
       var text = function () { return lengthText(Number(p.length_km)) + (p.kind === 'route' ? ' · Route' : ''); };
@@ -1472,10 +1506,19 @@
         var pointOnly = (g.type === 'MultiPoint' && g.coordinates.length === 1) || g.type === 'Point';
         var note = document.createElement('p');
         note.textContent = pointOnly
-          ? 'No GPX here. The ring only marks where it starts and ends; it is not the trail\u2019s path.'
-          : 'No GPX here. The dotted line only joins the start and the end; it is not the trail\u2019s path.';
+          ? 'No GPX here. The marker only shows where it starts and ends; it is not the trail\u2019s path.'
+          : 'No GPX here. The markers only show where it starts and ends; they are not the trail\u2019s path.';
         box.appendChild(note);
       }
+      var action = document.createElement('p');
+      action.className = 'map-popup__action';
+      var detail = document.createElement('a');
+      detail.href = href;
+      detail.textContent = 'Trail details \u2192';
+      action.appendChild(detail);
+      box.appendChild(action);
+      selectedId = p.id;
+      highlight(p.id);
       popup.setLngLat(e.lngLat).setDOMContent(box).addTo(map);
       shown = { id: p.id, meta: meta, text: text };
     });
@@ -1483,7 +1526,7 @@
 
   /* Fit the overview map to the lines still shown; when every line is shown
      again that is the full extent the map opened at. */
-  function fitToVisible(entry, ids) {
+  function fitToVisible(entry, ids, immediate) {
     var map = entry.map;
     if (!map || !entry.ready || entry.kind !== 'overview' || !entry.boundsById) return;
     var union = null;
@@ -1506,14 +1549,14 @@
     var same = ids.length === first.length && ids.every(function (id) { return first.indexOf(id) !== -1; });
     /* The list of a place page holds trails the map cannot draw (no track, no known start or end), and
        the trails the map drew are the page's own data-ids. The same trails drawn is the same view. */
-    if (!same && entry.place && entry.initialIds) {
+    if (!same && (entry.place || !entry.initialIds)) {
       var drawn = function (list) { return list.filter(function (id) { return entry.boundsById[id]; }); };
       var now = drawn(ids), then = drawn(first);
       same = now.length === then.length && now.every(function (id) { return then.indexOf(id) !== -1; });
     }
     if (entry.frame && same) { target = entry.frame; padding = 0; }
     map.fitBounds([[target[0], target[1]], [target[2], target[3]]],
-      { padding: padding, maxZoom: 11, animate: !reduceMotion });
+      { padding: padding, maxZoom: 11, animate: !reduceMotion && !immediate });
   }
 
   function setVisible(entry, ids) {
@@ -1528,7 +1571,7 @@
       /* The page's own drawing stands while the filters leave the trails it opened on. */
       var opened = entry.initialIds ? entry.initialIds.length : Object.keys(entry.boundsById || {}).length;
       var onSketch = entry.fallback.querySelector('.map__sketch');
-      if (onSketch && ids.length === opened) { sub = []; }
+      if (onSketch && sub.length === opened) { sub = []; }
       if (sub.length) drawFallback(entry.fallback, whole ? entry.fc : { type: 'FeatureCollection', features: sub },
         whole && entry.fullBounds ? entry.fullBounds : bboxOf({ features: sub }), false);
     }
@@ -1543,7 +1586,11 @@
       if (def.id.indexOf('olt-hi') === 0) return;
       map.setFilter(def.id, def.filter ? ['all', def.filter, inSet] : inSet);
     });
-    fitToVisible(entry, ids);
+    if (entry.fig && entry.fig.offsetParent !== null) {
+      fitToVisible(entry, ids);
+    } else {
+      entry.needsFit = true;
+    }
   }
 
   /* Each map starts by itself shortly after the page has loaded (initMap). The
@@ -1987,6 +2034,7 @@
     /* Does the row pass the search and every filter but `skip`? Within Time, Terrain, Walking,
        Shape and GPX the choices are alternatives: a row with any one of them passes. */
     function passes(d, s, skip) {
+      if (s.saved && !(s.savedIds ? s.savedIds[d.id] : d.saved)) return false;
       if (match(d.search, s.words) === NOT_FOUND) return false;
       if (skip !== 'where' && s.where && !has(d.where, s.where)) return false;
       if (skip !== 'length' && (d.km < s.min || d.km > s.max)) return false;
@@ -2146,6 +2194,13 @@
     }
     var masters = { where: masterOf(el.where), month: masterOf(el.month), min: [], max: [] };
 
+    var browse = resultsRoot.closest('.browse');
+    function savedLookup() {
+      var map = {};
+      readSaved().forEach(function (id) { map[id] = true; });
+      return map;
+    }
+
     function read() {
       var min = stepKm(value(el.min)) || 0;
       var max = stepKm(value(el.max)) || Infinity;
@@ -2156,6 +2211,8 @@
       var s = {
         q: q,
         words: FacetCount.wordsOf(q),
+        saved: !!(browse && browse._savedOnly),
+        savedIds: savedLookup(),
         where: value(el.where),
         min: min,
         max: max,
@@ -2494,9 +2551,10 @@
         (s.time.length ? 1 : 0) + (s.terrain.length ? 1 : 0) + n;
       setText(form.querySelector('.filters__count'), all ? String(all) : '');
       /* Clear is offered only when something is set: a search, or any filter. */
-      if (clear) clear.hidden = !(s.q || all);
+      if (clear) clear.hidden = !(s.q || all || s.saved);
 
       refreshNearNote(resultsRoot);
+      if (browse && browse._updateCoverage) browse._updateCoverage(shown);
       maps.forEach(function (m) { if (m.kind === 'overview') setVisible(m, shown); });
       if (updateUrl) {
         var q = toQuery(s);
@@ -2504,10 +2562,14 @@
       }
     }
 
+    if (browse) browse._onSavedFilter = function () { apply(true); };
     form.addEventListener('input', function () { apply(true); });
     form.addEventListener('change', function () { apply(true); });
     form.addEventListener('submit', function (e) { e.preventDefault(); });
-    form.addEventListener('reset', function () { setTimeout(function () { apply(true); }, 0); });
+    form.addEventListener('reset', function () {
+      if (browse && browse._clearSaved) browse._clearSaved();
+      setTimeout(function () { apply(true); }, 0);
+    });
     resultsRoot.querySelectorAll('[data-reset]').forEach(function (b) {
       b.addEventListener('click', function () { form.reset(); el.q.focus(); });
     });
@@ -2554,6 +2616,119 @@
     });
   }
 
+  function initBrowseViews() {
+    var narrow = window.matchMedia('(max-width: 55.99rem)');
+    document.querySelectorAll('.browse').forEach(function (browse) {
+      var bar = browse.querySelector('[data-browse-bar]');
+      if (!bar) return;
+      var fig = browse.querySelector('.mapfig[data-map="overview"]');
+      var mapEntry = null;
+      maps.forEach(function (m) { if (m.fig === fig) mapEntry = m; });
+      var buttons = Array.prototype.slice.call(bar.querySelectorAll('[data-view-mode]'));
+      var coverage = bar.querySelector('[data-browse-coverage]');
+      var savedBtn = bar.querySelector('[data-saved-filter]');
+      var savedCount = bar.querySelector('[data-saved-filter-count]');
+      var savedNote = browse.querySelector('[data-saved-note]');
+      var rows = Array.prototype.slice.call(browse.querySelectorAll('.entry[data-id]'));
+      var pageIds = {};
+      rows.forEach(function (li) { pageIds[li.dataset.id] = true; });
+      var drawable = {};
+      if (fig) {
+        ((fig.dataset.drawable || fig.dataset.ids || '').trim().split(/\s+/).filter(Boolean)).forEach(function (id) {
+          drawable[id] = true;
+        });
+      }
+      var mode = narrow.matches ? 'list' : 'both';
+      var userMode = null;
+
+      function isMapped(id) {
+        return mapEntry ? mapEntry.isMapped(id) : !!drawable[id];
+      }
+
+      function updateCoverage(visibleIds) {
+        if (!coverage) return;
+        var ids = visibleIds || rows.filter(function (li) { return !li.hidden; }).map(function (li) { return li.dataset.id; });
+        var mapped = 0;
+        ids.forEach(function (id) { if (isMapped(id)) mapped += 1; });
+        setNodeText(coverage, fmt.format(mapped) + ' of ' + fmt.format(ids.length) + ' on map');
+      }
+      browse._updateCoverage = updateCoverage;
+
+      function setMode(m, fromUser) {
+        if (narrow.matches && m === 'both') m = 'list';
+        var wasHidden = mode === 'list';
+        mode = m;
+        if (fromUser) userMode = m;
+        browse.dataset.mode = m;
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.viewMode === m ? 'true' : 'false');
+        });
+        if (m !== 'list' && mapEntry && mapEntry.onShow) {
+          requestAnimationFrame(function () { mapEntry.onShow(wasHidden); });
+        }
+      }
+
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () { setMode(b.dataset.viewMode, true); });
+      });
+      function onBreakpoint() {
+        if (narrow.matches) {
+          if (mode === 'both') setMode('list', false);
+        } else if (mode === 'list' && userMode !== 'list') {
+          setMode('both', false);
+        }
+      }
+      if (narrow.addEventListener) narrow.addEventListener('change', onBreakpoint);
+      else if (narrow.addListener) narrow.addListener(onBreakpoint);
+
+      browse._savedOnly = false;
+      function syncSavedFilter() {
+        if (!savedBtn) return;
+        var saved = readSaved();
+        var onPage = saved.filter(function (id) { return pageIds[id]; }).length;
+        savedBtn.setAttribute('aria-pressed', browse._savedOnly ? 'true' : 'false');
+        savedBtn.dataset.hasSaved = onPage ? 'true' : 'false';
+        if (savedCount) {
+          savedCount.textContent = onPage ? fmt.format(onPage) : '';
+          savedCount.hidden = !onPage;
+        }
+        savedBtn.setAttribute('aria-label', 'Filter to saved trails' + (onPage ? ' (' + onPage + ' saved)' : ''));
+        if (savedNote) {
+          savedNote.hidden = !browse._savedOnly;
+          if (browse._savedOnly) {
+            var text = !saved.length
+              ? 'No trails saved yet. Use the stars to save trails, or select Saved again to see all trails.'
+              : !onPage
+              ? 'None of your saved trails are in this list. Select Saved again to see all trails.'
+              : 'Showing your saved trails (' + fmt.format(onPage) + '). Select Saved again to see all trails.';
+            setNodeText(savedNote, text);
+          }
+        }
+      }
+      browse._clearSaved = function () {
+        if (!browse._savedOnly) return;
+        browse._savedOnly = false;
+        syncSavedFilter();
+      };
+      if (savedBtn) {
+        savedBtn.addEventListener('click', function () {
+          browse._savedOnly = !browse._savedOnly;
+          syncSavedFilter();
+          if (browse._onSavedFilter) browse._onSavedFilter();
+        });
+        document.addEventListener('olt:saved', function () {
+          syncSavedFilter();
+          if (browse._savedOnly && browse._onSavedFilter) browse._onSavedFilter();
+        });
+      }
+
+      setMode(mode, false);
+      syncSavedFilter();
+      updateCoverage();
+    });
+  }
+
+  initBrowseViews();
   var finder = document.getElementById('finder-form');
   if (finder) initFinder(finder);
   initSortableLists();

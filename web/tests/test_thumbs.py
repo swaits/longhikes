@@ -70,6 +70,21 @@ def repository_logos():
 
 
 class ThumbFilesTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("magick"), "needs ImageMagick")
+    def test_crest_exteriors_are_transparent(self):
+        for folder in ("thumbs", "thumbs-list"):
+            for tid in ("appalachian", "arizona", "avon", "east-coast-trail", "great-eastern", "oak-ridges"):
+                path = os.path.join(WEB, folder, tid + ".png")
+                # Oak Ridges has a rectangular map above a projecting oak leaf.
+                sample = "max(p[0,h-1],p[w-1,h-1])"
+                if tid != "oak-ridges":
+                    sample = f"max(max(p[0,0],p[w-1,0]),{sample})"
+                corners = subprocess.check_output([
+                    "magick", path, "-alpha", "extract", "-format",
+                    f"%[fx:{sample}]", "info:"
+                ], text=True)
+                self.assertLess(float(corners), 0.1, (folder, tid))
+
     def test_every_repository_logo_has_a_thumbnail_no_larger_than_256(self):
         logos = repository_logos()
         self.assertTrue(logos)

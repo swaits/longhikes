@@ -91,7 +91,6 @@
   --focus:       light-dark(#1a5c8e, #8fc3ef);
   --casing:      light-dark(#ffffff, #0b100e); /* halo under map lines */
   --hatch:       light-dark(#cec5af, #394640); /* "no line" hatching */
-  --plate:       light-dark(#fcf9f2, #e8e2d4); /* logos are drawn for light grounds */
   --highlight:   light-dark(#f6e4c1, #2c291d);
 
   /* Type */
@@ -594,7 +593,7 @@ html:not(.js) .js-only { display: none !important; }
     radial-gradient(circle at center, var(--casing) 0 3px, var(--trail) 3.2px 5px, transparent 5.2px) center / 100% 100% no-repeat;
 }
 
-/* Logo plate: a light sign board so every logo reads as drawn */
+/* Size the crest without painting a tile behind its transparent edges. */
 .plate {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -603,11 +602,11 @@ html:not(.js) .js-only { display: none !important; }
   inline-size: 100%;
   aspect-ratio: 3 / 2;
   padding: 0.35rem;
-  background: var(--plate);
-  border: 1px solid var(--rule);
-  border-radius: 3px;
 }
 .plate img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.plate img:is([src*="/corvallis-to-the-sea/"], [src*="/traversee-charlevoix/"], [src*="/allegheny-trail/"], [src*="/ozark-trail/"]) {
+  filter: drop-shadow(0 0 0.8px light-dark(transparent, #fffdf6));
+}
 .plate--none {
   background: transparent;
   border: 1px dashed var(--rule-strong);

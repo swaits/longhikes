@@ -20,6 +20,7 @@ A thumbnail newer than its source is left alone unless --force is given.
 Thumbnails whose source no longer exists are removed.
 """
 import argparse
+import hashlib
 import os
 import shutil
 import subprocess
@@ -48,11 +49,31 @@ def sources():
     return found
 
 
+def cutout(src):
+    """Remove scanned paper only on reviewed originals. A replacement gets no old mask."""
+    with open(src, "rb") as f:
+        key = hashlib.file_digest(f, "sha256").hexdigest()[:16]
+    if key == "62305ff69129afe5":  # East Coast Trail: white paths run to the rim.
+        return ["(", "+clone", "-fill", "black", "-colorize", "100", "-fill", "white",
+                "-draw", "circle 86,86 86,0", "-alpha", "off", ")", "-compose", "CopyOpacity",
+                "-composite", "-compose", "Over"]
+    if key in ("59b3e2c214d4830a", "8f3bff19c9477f1a"):  # IAT Newfoundland and Oregon Coast signs
+        return ["-fuzz", "7%", "-trim", "+repage", "-fuzz", "0"]
+    # Keep the white name band on Great Eastern and the map field on Oak Ridges.
+    field = {"bc80e91bcf86cbf9": "189x44+51+131", "66bb8f3aa17ee1b8": "997x689+12+18"}.get(key)
+    if not field:
+        return []
+    return ["-write", "mpr:original", "-alpha", "set",
+            "-bordercolor", "white", "-border", "1", "-fuzz", "8%", "-fill", "none",
+            "-draw", "color 0,0 floodfill", "-shave", "1x1", "+repage", "-fuzz", "0",
+            "(", "mpr:original", "-crop", field, "+repage", ")", "-geometry", "+" + field.split("+", 1)[1], "-compose", "Over", "-composite"]
+
+
 def make_thumb(src, dst, box=(MAX_SIDE, MAX_SIDE)):
     """Write one thumbnail with ImageMagick, then optimise it when optipng is present.
 
     Empty transparent padding around an emblem is trimmed before fitting into `box`,
-    without touching opaque pixels (including intentional white grounds).
+    after removing known exterior backgrounds from reviewed scans.
     """
     trim = ["-background", "none", "-alpha", "set", "-alpha", "background",
             "-bordercolor", "none", "-border", "1", "-trim", "+repage"]
@@ -61,7 +82,7 @@ def make_thumb(src, dst, box=(MAX_SIDE, MAX_SIDE)):
         cmd = ["magick", "-background", "none", "-density", "384", src, "-strip",
                *trim, "-resize", f"{box[0]}x{box[1]}>", "PNG32:" + dst]
     else:
-        cmd = ["magick", src, "-strip", *trim, "-resize", f"{box[0]}x{box[1]}>", "PNG32:" + dst]
+        cmd = ["magick", src, "-strip", *cutout(src), *trim, "-resize", f"{box[0]}x{box[1]}>", "PNG32:" + dst]
     try:
         subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     except subprocess.CalledProcessError as e:

@@ -39,13 +39,17 @@ class HomePageTest(unittest.TestCase):
         cls.recs = records.load_records(ROOT)
         cls.body = home.render(cls.recs, SITE, ROOT)
 
-    def test_the_hero_no_longer_repeats_the_site_mark_or_the_strip_of_words(self):
-        hero = self.body[:self.body.index('class="container home"')]
-        self.assertNotIn("lockup", hero)
-        self.assertNotIn("hero__tags", hero)
-        self.assertNotIn("<img", hero)
-        self.assertIn("<h1", hero)
-        self.assertIn(SITE.tagline.rstrip("."), hero)
+    def test_the_hero_uses_the_sunrise_landscape_and_heading_with_no_editorial_insert(self):
+        top = self.body[:self.body.index('class="container home"')]
+        self.assertNotIn("lockup", top)
+        self.assertNotIn("hero__tags", top)
+        self.assertNotIn("intro__lede", top)
+        self.assertNotIn("<img", top)
+        self.assertIn('class="hero hero--finder"', top)
+        self.assertIn('class="hero__view"', top)
+        self.assertIn("United States &amp; Canada", top)
+        self.assertIn("Where will you<br> walk next?", top)
+        self.assertIn('fill="#f49154"', top)
 
     def test_the_header_shows_the_name_on_the_home_page(self):
         css = read(WEB, "assets", "style.css")
@@ -89,35 +93,55 @@ class HomePageTest(unittest.TestCase):
         phone = phone[:phone.index("}")]
         self.assertIn("mask-image: linear-gradient(to right", phone)
 
-    def test_the_introduction_is_the_headline_its_sentence_and_the_lists(self):
-        intro = self.body[:self.body.index('class="container home"')]
-        self.assertIn('<section class="intro"', intro)
-        h1, lede, lists = intro.index("<h1"), intro.index('class="intro__lede"'), intro.index('class="lists-row"')
-        self.assertLess(h1, lede)
-        self.assertLess(lede, lists)
+    def test_the_collection_links_sit_below_the_finder_and_above_the_browse_grid(self):
+        top = self.body[:self.body.index('class="container home"')]
+        self.assertIn('<section class="home-finder"', top)
+        self.assertLess(top.index("<h1"), top.index("</form>"))
+        self.assertLess(top.index("</form>"), top.index('class="lists-row"'))
 
-    def test_search_and_filters_are_one_bar_with_a_clear_control_that_starts_hidden(self):
-        bar = self.body[self.body.index('class="filters__bar"'):self.body.index('id="filters-panels"')]
-        self.assertIn('id="q"', bar)
-        self.assertIn('aria-controls="filters-panels"', bar)
-        self.assertRegex(bar, r'class="button button--quiet filters__clear" type="reset" hidden')
-        self.assertIn('id="filters-panels"', self.body)
-        self.assertIn('class="filters__panel"', self.body)
-        self.assertIn('class="filters__more"', self.body)
+    def test_home_finder_controls_and_active_chips_markup(self):
+        form = self.body[self.body.index('<form class="filters filters--home"'):self.body.index("</form>")]
+        hero_part = form[:form.index('class="filters__primary"')]
+        self.assertIn('id="q"', hero_part)
+        primary = form[form.index('class="filters__primary"'):form.index('data-facet="time"')]
+        self.assertIn('data-facet="where"', primary)
+        self.assertIn('data-facet="month"', primary)
+        toolbar = form[form.index('class="filters__toolbar"'):form.index('id="filters-panels"')]
+        self.assertIn("All filters", toolbar)
+        self.assertIn('aria-controls="filters-panels"', toolbar)
+        self.assertIn('<button type="reset" class="filters__clear" hidden>Clear all</button>', toolbar)
+        self.assertIn('id="filters-panels"', form)
+        self.assertIn('class="filters__advanced"', form)
+        self.assertIn('id="active"', form)
+        self.assertLess(form.index('data-facet="time"'), form.index('class="filters__toolbar"'))
 
-    def test_the_trails_and_the_map_are_the_shared_browsing_layout_with_the_search_bar_over_the_rows(self):
+    def test_full_width_finder_sits_above_the_browse_grid_leaving_map_and_list_intact(self):
+        self.assertLess(self.body.index('id="finder-form"'), self.body.index('<div class="browse">'))
         grid = self.body[self.body.index('<div class="browse">'):]
+        self.assertNotIn('id="finder-form"', grid)
         self.assertLess(grid.index('class="browse__map" id="map"'), grid.index('class="browse__list"'))
-        self.assertLess(grid.index('class="browse__list"'), grid.index('id="finder-form"'))
-        self.assertLess(grid.index('id="finder-form"'), grid.index('id="entries"'))
+        self.assertLess(grid.index('class="browse__list"'), grid.index('id="entries"'))
         self.assertNotIn("filters__maplink", self.body)
 
-    def test_the_open_filters_sit_between_the_bar_and_the_rows_and_can_be_closed(self):
+    def test_non_home_finder_keeps_the_compact_bar_and_more_panel(self):
+        non_home = str(home.listing(self.recs[:10], where="all"))
+        self.assertNotIn("hero--finder", non_home)
+        self.assertNotIn("filters--home", non_home)
+        self.assertIn('class="filters__bar"', non_home)
+        self.assertIn('class="filters__panel"', non_home)
+        self.assertIn('class="filters__more"', non_home)
+
+    def test_the_open_filters_sit_in_flow_can_be_closed_and_keep_hero_visible_without_js(self):
         css = read(WEB, "assets", "style.css")
         self.assertNotRegex(css, r"\.filters__panels \{[^}]*position: absolute;")
+        self.assertIn("light-dark(#fcf9ef", css)
+        self.assertIn("light-dark(#fae6bf", css)
+        self.assertIn(".filters:not(.filters--home)", css)
+        self.assertIn(".filters--home .hero__search", css)
         self.assertIn('class="button filters__done"', self.body)
         js = read(WEB, "assets", "app.js")
         self.assertIn("e.key === 'Escape'", js)
+        self.assertIn("renderChips()", js)
 
 
 class ListEntriesCheckTest(unittest.TestCase):

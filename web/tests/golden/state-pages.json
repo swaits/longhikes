@@ -1,14 +1,14 @@
 {
  "/regions/": "7430cb0e32ffb89d0bc0bd89c476bccf9fc76e2d84175ebacd7370dc3bb20d1e",
- "/regions/atlantic-canada/": "5146b4b9d1940a268cfd2345f1eee2263fd6c7e2dfd28adfdffc3fff0e698c93",
- "/regions/ca-on/": "d4e543c6f163ba188a34444b42c494a3dbbd26c02f2b141339bbc230cd91f84e",
- "/regions/central-canada/": "d7478ad682d715705770d35cc902c80c40d27719e7f9f5a1d99ec702d3f7a43e",
- "/regions/mountain-west/": "68e3f52e9bcb3c583e21036d93d6cf3cd72ea2b78b472909d032564f6f02fa7c",
- "/regions/north/": "85ba3ea850c2df690e311cf09257f2548ed888c07c319a01fd30d5e19cdf1fd4",
- "/regions/us-co/": "d680568a3645314892eb47c67ce9d3cd847667dfcb4d7953d401d91f2d8c7258",
- "/regions/us-co/loops/": "eb534bea73b763ceaa34cb07982a3878f56a290f746b734684a72b4e22aeaac5",
- "/regions/us-co/with-gpx/": "8742c4ba42946fcc01300dc1e9a92f84153944ecd671ef78689374d41b705e07",
+ "/regions/atlantic-canada/": "821eac95a5bfc7fbad4c81d146e0638f6d1922f57abd88eaf1bd53d87a1f2e99",
+ "/regions/ca-on/": "441c7631cb8c21eea7e19dd294b294d35ba1005470236581ebe9e417a4a9276f",
+ "/regions/central-canada/": "efe1a1c544c74d6ed75f56a3cccf855a56e25c90ffd3ef8cabff54d84c6c53be",
+ "/regions/mountain-west/": "dbba6d92c794c68ac81302a0d5cdfb7e97445f5d430a4ae9a85e311c116902b8",
+ "/regions/north/": "1e81c6ac3c8de4a1b2cc10df041bd8702a2ebffa5c040acd48c8bb133649a74a",
+ "/regions/us-co/": "7cc9839ccf491885a46de3805ad48d077b8c90ff18bfd69c5656b71eb20fd27d",
+ "/regions/us-co/loops/": "2f7cbae0cffae1fecbe800661299d356458c6db9e8fe93a827afad0a9d258b6c",
+ "/regions/us-co/with-gpx/": "5f198d43e48ec34483d0d50bbb470f64a508e5fbd076a1338ad3b49dd9cbc709",
  "/regions/us-hi/": "1e5681ffbd50e382db7d69528fde602069006bf0cddad494d817369224bd96ad",
- "/regions/us-ut/": "906db4153def35fa5418d0b86dba908fd27396bbc2098978ee169516e1b39785",
- "/regions/western-canada/": "1b102ed9d47283869fdf8c8d54229d245f2113fd53c7e8ec2ecc118fd4da3b64"
+ "/regions/us-ut/": "19bf601596586295172c966c349a738233d317565349157fd7395174e24720b2",
+ "/regions/western-canada/": "e162e73af9542b7ce5731a0b1dd9ce99c2a252e36916a09244a41178ffbcfcbf"
 }

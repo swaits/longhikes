@@ -144,6 +144,25 @@ class ThumbFilesTest(unittest.TestCase):
             thumbs.prepare(rec, tmp, tmp, thumb_dir=tmp)
         self.assertNotIn("logo_img", rec["derived"])
 
+    @unittest.skipUnless(shutil.which("magick"), "needs ImageMagick")
+    def test_make_thumb_trims_transparent_padding_but_keeps_opaque_white(self):
+        sys.path.insert(0, os.path.join(WEB, "tools"))
+        import make_thumbs
+        with tempfile.TemporaryDirectory() as tmp:
+            trans_src = os.path.join(tmp, "trans.png")
+            trans_dst = os.path.join(tmp, "trans-out.png")
+            subprocess.run(["magick", "-size", "100x60", "xc:none", "-fill", "#153e35",
+                            "-draw", "rectangle 20,10 79,49", "PNG32:" + trans_src], check=True)
+            make_thumbs.make_thumb(trans_src, trans_dst, box=(256, 256))
+            self.assertEqual(thumbs.png_size(trans_dst), (60, 40))
+
+            white_src = os.path.join(tmp, "white.png")
+            white_dst = os.path.join(tmp, "white-out.png")
+            subprocess.run(["magick", "-size", "100x60", "xc:white", "-fill", "#153e35",
+                            "-draw", "rectangle 20,10 79,49", "PNG32:" + white_src], check=True)
+            make_thumbs.make_thumb(white_src, white_dst, box=(256, 256))
+            self.assertEqual(thumbs.png_size(white_dst), (100, 60))
+
 
 class BuiltPagesTest(unittest.TestCase):
     @classmethod

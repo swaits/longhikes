@@ -9,7 +9,7 @@ import os
 import re
 import urllib.parse
 
-from . import browse, common, elevation, facets, hike, places, regions, related, seo, sketch, words
+from . import art, browse, common, elevation, facets, hike, places, regions, related, seo, sketch, words
 from .layout import OUTDOOR_STYLE
 from .markup import Markup, esc
 
@@ -499,16 +499,6 @@ def checked_line(rec):
 LONG_NAME = 48
 
 
-def trail_crest(rec):
-    """The trail's logo plate when it has one; "" otherwise.
-
-    Integration point for sibling artwork(rec, detail=True).
-    """
-    if not common.shield_url(rec):
-        return ""
-    return common.plate(rec, size="lg", link=True, eager=True)
-
-
 def _kicker_place(rec):
     """Concise place label for the page kicker ("Oregon", "14 states", "across Canada")."""
     place = places_short(rec)
@@ -527,7 +517,7 @@ def page_head(rec, author_links=None):
     elif groups:
         crumbs.append(f'<li><a href="/regions/#across-canada">{esc(facets.ACROSS_CANADA_NAME)}</a></li>')
     crumbs.append(f'<li aria-current="page">{common.name(rec)}</li>')
-    crest = trail_crest(rec)
+    crest = art.artwork(rec, detail=True)
     has_plate = bool(crest)
     abbr = rec.get("short_name", "")
     abbr_html = f' <span class="titleblock__abbr">{esc(abbr)}</span>' if abbr else ""

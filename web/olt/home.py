@@ -9,7 +9,7 @@ import functools
 import math
 import os
 
-from . import browse, common, datafiles, facets, hike, searchtext, sketch, words
+from . import art, browse, common, datafiles, facets, hike, searchtext, sketch, words
 from .markup import Markup, esc
 
 # Length range choices for the filters, round in the unit they are written in.
@@ -103,6 +103,18 @@ def entry_desc(rec):
     if facets.kind(rec) == "route":
         return ""
     return rec.get("designation", "")
+
+
+def entry_micro(rec):
+    """Terrain and travel style for a list row, or ""."""
+    parts = []
+    terr = [words.TERRAIN[t] for t in facets.terrain(rec)]
+    if terr:
+        parts.append(", ".join(terr))
+    walk = facets.WALKING_VALUES.get(facets.walking(rec), "")
+    if walk:
+        parts.append(walk)
+    return " · ".join(parts)
 
 
 def where_html(rec):
@@ -203,10 +215,16 @@ def entry(rec, *, level=3, extra="", routes_list=False, hidden=False, eager=Fals
     h = f"h{level}"
     tag_html = common.badges(rec, route_tag=not routes_list)
     kicker = f'\n    <p class="entry__kicker">{tag_html}</p>' if tag_html else ""
+    kind_html = '\n      <span class="entry__kind">Official trail</span>' if not route and not routes_list else ""
     by_line = by(rec) if by is not None else route_by_html(rec) if route and not routes_list else ""
-    by = f'\n    <p class="entry__by">{by_line}</p>' if by_line else ""
+    by = f'\n      <p class="entry__by">{by_line}</p>' if by_line else ""
     desc = entry_desc(rec)
     desc_html = f'\n    <p class="entry__desc">{esc(desc)}</p>' if desc else ""
+    micro = entry_micro(rec)
+    micro_html = f'\n    <p class="entry__micro">{esc(micro)}</p>' if micro else ""
+    sub_html = (f'\n    <div class="entry__sub">'
+                f'\n      <p class="entry__where">{where_html(rec)}</p>{kind_html}{by}'
+                f'\n    </div>')
     time_html = esc(facets.time_text(rec)) + (' <small class="entry__est">estimate</small>' if est else "")
     season_html = (f'\n    <div class="entry__season"><dt>{facets.SEASON}</dt><dd>{esc(facets.season_text(rec))}'
                    + ('<small class="entry__est">estimate</small>' if estimated else "") + "</dd></div>"
@@ -226,11 +244,10 @@ def entry(rec, *, level=3, extra="", routes_list=False, hidden=False, eager=Fals
                      f'<span class="entry__figure">{lead[1]}</span></dd></div>')
     more_html = "".join(f'\n    <div class="entry__more"><dt>{esc(label)}</dt><dd>{value}</dd></div>' for label, value in more)
     return f"""<li class="entry"{attrs}>
-  {common.plate(rec, eager=eager)}
+  {art.artwork(rec, detail=False, eager=eager)}
   <div class="entry__body">{kicker}
     <{h} class="entry__name"><a href="{esc(common.trail_path(rec))}">{common.name(rec)}</a>{abbr_html}</{h}>
-    {common.save_button(rec)}{by}{desc_html}
-    <p class="entry__where">{where_html(rec)}</p>
+    {common.save_button(rec)}{sub_html}{desc_html}{micro_html}
   </div>
   <dl class="entry__facts">{lead_html}
     <div class="entry__length"><dt>Length</dt><dd>{words.length(rec["length_km"], "stack", rec["derived"]["length_mi"])}<span class="loglen" style="--km: {rec["length_km"]}" aria-hidden="true"></span></dd></div>
@@ -550,6 +567,16 @@ def _head_button(col, label, sort_key, extra=""):
             f'</button>{extra}</span>')
 
 
+def density_controls():
+    """Row density choices above a list: Field guide, Quick scan and With notes."""
+    choices = (("guide", "Field guide"), ("scan", "Quick scan"), ("notes", "With notes"))
+    buttons = "".join(
+        f'<button type="button" class="row-density__btn" data-density-choice="{esc(key)}" '
+        f'aria-pressed="{"true" if key == "guide" else "false"}">{esc(label)}</button>'
+        for key, label in choices)
+    return f'<div class="row-density js-only" role="group" aria-label="Result rows">{buttons}</div>'
+
+
 def list_head(sort_key="name"):
     """The column head over a list: Trail, Length, Time and Climb are sort
     buttons; GPX is not sortable. The scale ticks follow the reader's unit
@@ -568,7 +595,8 @@ def list_head(sort_key="name"):
         ticks.append(f'<span><span class="len__mi">{n:,}{" mi" if last else ""}</span>'
                      f'<span class="len__km">{n:,}{" km" if last else ""}</span></span>')
     scale = f'<span class="list-head__scale">{"".join(ticks)}</span>'
-    return f"""<div class="list-head" aria-hidden="true">
+    return f"""{density_controls()}
+      <div class="list-head" aria-hidden="true">
         {_head_button("name", "Trail", sort_key)}
         {_head_button("length", facets.LENGTH, sort_key, scale)}
         {_head_button("time", facets.TIME, sort_key)}

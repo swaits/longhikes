@@ -18,12 +18,15 @@ Trail pages change: a holder renames a trail, a section closes, a length is revi
    - whether the trail can be walked from one end to the other today: published in one piece, or with road links the holder publishes as the way through, or with end-to-end walks on record. Separate pieces or a gap with no way across is a finding
    - both ends (and for a loop the usual trailhead), by place name
    - allowed uses: hiking, bicycles, horses, dogs, motor vehicles
-   - permits, reservations and fees for walking the whole trail
-   - the season and the usual time to walk it
+   - permits, reservations, fees and access rules for walking the whole trail, with each park or agency's rule stated separately
+   - the season, seasonal restrictions and the usual time to walk it
    - closures or reroutes that affect walking through (a loss of access the holder has reported in writing may be recorded; day to day conditions may not)
    - the official links: do the record's addresses still reach the right page
    - the track's source: is the source page still there, does it still state its terms, has the relation or layer been replaced? You do not fetch tracks here. Record only whether the source and its terms still say what the record says.
    - `short_name`, if present: is it still the holder's own or established use?
+
+While reading, look for hiker facts the record is missing on the holder's or author's pages and on the managing agency's or agencies' pages, including separate permit, camping and backcountry pages for each park or land manager the trail crosses. Research permits, reservations, fees and access rules; stated duration; seasonal restrictions; water and resupply; and how hikers reach the start, finish, towns or resupply points. Add each fact a page states through the field the schema already provides: `hike.permit`, `hike.days`, `hike.season` and `hike.months` with `season_basis`, or `hike.caution` for lasting water, resupply, shuttle and access logistics. Name the page in `[[hike.source]]` and in its `facts`. Do not guess, infer a day count from daily mileage, generalise one agency's rule to another park, or invent a field; leave out what no acceptable page states. Where a route crosses several parks or agencies, state each one's rule separately, and keep a camping permit distinct from permission or recognition to walk the route.
+
 4. Decide:
    - Nothing changed: stage a `verified` proposal naming every page you opened.
    - Something changed: stage a `change` proposal with one `[[proposal.edit]]` per field, each with the `page` and the `quote` that support it, a `[proposal.history]`, and also a `verified` proposal for what you checked and found unchanged.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 - Big Bend 100 and Southwestern Horseshoe
+
+- The Big Bend 100 guide now gives each park’s camping permit rule and links to both agencies. The Southwestern Horseshoe summary no longer repeats a differently rounded distance.
+
 ## 2026-12-14 - Trail descriptions, places and sources
 
 - Trail search descriptions now include time, season and terrain where they fit. Estimates are marked. Each page cites its hiking sources in structured data and distinguishes the last check from the last change.

@@ -36,6 +36,11 @@ def collections(repo_root):
     return load(repo_root, "collections.toml", "collection")
 
 
+def combined(repo_root):
+    """The [[combined]] entries of collections.toml: lists that join lists (olt/browse.py)."""
+    return load(repo_root, "collections.toml", "combined")
+
+
 def authors(repo_root):
     return load(repo_root, "authors.toml", "author")
 

@@ -392,6 +392,18 @@ The same file also says which of the site's lists the home page offers under "St
 | `key` | string | The key of a list in `browse.py`, which is the last part of its address under `/lists/` (`routes` for `/routes/`). Each key may appear once. | `"under-100-miles"` |
 | `home` | integer | Its place in the home page's row, counting from 1. Unique among the entries. | `5` |
 
+### `[[combined]]`: lists that join lists
+
+Each entry is one more list, with a page at `/lists/<key>/`. It holds the trails that are on every list in `all` and, where `any` is given, on at least one of those. It is shown by the same rule as any list, and its rows keep the marks on estimated times and seasons.
+
+| Field | Type | Meaning | Example |
+| --- | --- | --- | --- |
+| `key` | string | The new list's key. | `"loops-a-week-or-less"` |
+| `title`, `blurb` | string | Its heading and one sentence. | `"Loops of a week or less"` |
+| `page_title` | string | The page's title; `{n}` is the count. | `"Backpacking Loops of a Week or Less: {n} Long Trails"` |
+| `all` | array of strings | Keys of lists a trail must be on. | `["loops", "a-week-or-less"]` |
+| `any` | array of strings, optional | Keys of lists a trail must be on at least one of. | `["hike-in-december", "hike-in-january"]` |
+
 ## `authors.toml`: who the route credits name
 
 A route's author is the free text of its `route.creator`. One file at the top level, `authors.toml`, names the people and organisations those credits name, with every exact credit that names each. The site gives every route author a page of their own (`/authors/<name>/`), however many routes they have, and an author with no entry stands alone as written. An entry is needed where a person is credited in more than one form, where one credit names two or more people in full (the credit is listed under each, so the route is on each page and that route's row names who else is credited), where the page should be marked up as a person, and where a person (or a pair of people) is to carry a summary and a biography. A company or an association is left without an entry, or given one of kind `organisation`, and is not marked up as a person.

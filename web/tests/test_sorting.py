@@ -140,7 +140,8 @@ class ListDefaultsTest(unittest.TestCase):
             "longest": "length-desc", "500-to-1000-miles": "length-desc", "200-to-500-miles": "length-desc",
             "100-to-200-miles": "length-desc", "under-100-miles": "length-asc", "under-200-miles": "length-asc",
             "weekend": "time-asc", "a-week-or-less": "time-asc", "one-to-two-weeks": "time-asc",
-            "two-to-four-weeks": "time-asc", "a-month-or-more": "time-asc"})
+            "two-to-four-weeks": "time-asc", "a-month-or-more": "time-asc",
+            "canada-one-to-two-weeks": "time-asc", "canada-a-week-or-less": "time-asc", "loops-a-week-or-less": "time-asc"})
         for lst in browse.LISTS:
             self.assertIn(lst.sort, facets.SORT_LABEL, lst.key)
             self.assertFalse(hasattr(lst, "order"), lst.key)

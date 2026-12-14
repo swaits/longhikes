@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 - Lists that join two conditions
+
+- Four new lists: trails in Canada of one to two weeks, trails in Canada of a week or less, loops of a week or less, and desert trails normally hiked in winter. Each is picked out by rule, and estimated times and seasons stay marked.
+
 ## 2026-12-03 - Places brought up to date after the monthly check
 
 - The Sheltowee Trace is now listed in Big South Fork National River and Recreation Area, which its track crosses for about 11.5 miles; the park was added on 2026-11-29 and the trail had not been measured against it.

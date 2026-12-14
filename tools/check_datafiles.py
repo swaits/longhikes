@@ -283,6 +283,21 @@ def check_author_about(a, name, who, errors):
         errors.append(f"{who} has checked or [[author.source]] but no summary or bio")
 
 
+def check_combined_entries(entries, list_keys, errors, where="collections.toml"):
+    """The [[combined]] entries: a new list's key and words, and the keys of the lists it joins."""
+    for i, e in enumerate(entries or [], 1):
+        who = f"{where}: [[combined]] {e.get('key') or 'entry ' + str(i)}"
+        check_unknown(e, {"key", "title", "blurb", "page_title", "all", "any"}, who, errors)
+        for field in ("key", "title", "blurb", "page_title"):
+            _text(e, field, who, errors)
+        parts = e.get("all", []) + e.get("any", [])
+        if not e.get("all") or len(parts) < 2:
+            errors.append(f"{who} must join two or more lists, at least one of them in all")
+        for key in parts:
+            if list_keys is not None and key not in list_keys:
+                errors.append(f"{who} {key} is not the key of a list in web/olt/browse.py")
+
+
 def check_datafiles(root, trails, errors):
     """Check glossary.toml, collections.toml and authors.toml against the records."""
     doc = _load(root, "glossary.toml", errors)
@@ -292,10 +307,11 @@ def check_datafiles(root, trails, errors):
         check_glossary_entries(doc.get("term"), errors)
     doc = _load(root, "collections.toml", errors)
     if doc is not None:
-        for name in sorted(set(doc) - {"collection", "list"}):
+        for name in sorted(set(doc) - {"collection", "list", "combined"}):
             errors.append(f"collections.toml: unknown top level field {name}")
         check_collection_entries(doc.get("collection"), {r.get("id") for r in trails}, errors)
         check_list_entries(doc.get("list"), built_in_list_keys(), errors)
+        check_combined_entries(doc.get("combined"), built_in_list_keys(), errors)
     doc = _load(root, "authors.toml", errors)
     if doc is not None:
         for name in sorted(set(doc) - {"author"}):

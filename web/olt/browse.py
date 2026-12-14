@@ -20,7 +20,7 @@ import re
 from dataclasses import dataclass
 from typing import Callable, Optional
 
-from . import common, facets, hike, words
+from . import common, datafiles, facets, hike, words
 
 MIN_SIZE = 5
 MAX_SHARE = 0.75
@@ -63,6 +63,8 @@ class List:
     # False for a list that is one of a fixed set, so none may go missing: a month's list, however
     # many of the trails are walked in it, is not "nearly everything" but one of twelve.
     capped: bool = True
+    # True where the rows show each trail's season, as a month's list does.
+    season: bool = False
 
     def search_title(self, n):
         return (self.page_title or f"{self.title}: {{n}} Trails").format(n=n)
@@ -97,6 +99,7 @@ GROUPS = (
     ("holder", "By who looks after it", "Trails whose designation names the holder."),
     ("month", "By month", "Trails normally hiked in the month. Estimated seasons are marked."),
     ("where", "By country and GPX", "Where a trail is, and whether its page has a track to download."),
+    ("combined", "Two things at once", "Trails that meet two conditions. Estimated times and seasons are marked."),
 )
 
 # A month's list is shown with at least this many trails.
@@ -297,6 +300,23 @@ LISTS = (
          noun=f"{TERRAIN_ADJECTIVE.get(t, label)} Hiking Trails", short=f"{TERRAIN_ADJECTIVE.get(t, label)} Trails")
     for t, label in words.TERRAIN.items()
 ) + tuple(_month_list(m) for m in range(1, 13))
+
+
+def _combined(spec, by):
+    """The List for one [[combined]] entry: on every list of `all`, and on one of `any` if it has any."""
+    every = [by[k] for k in spec["all"]]
+    some = [by[k] for k in spec.get("any", [])]
+    parts = every + some
+    notes = list({p.group: p.note for p in parts if p.note}.values())
+    return List(spec["key"], spec["title"], spec["blurb"],
+                lambda r: all(p.test(r) for p in every) and (not some or any(p.test(r) for p in some)),
+                sort=next((p.sort for p in parts if p.sort != "name"), "name"),
+                page_title=spec["page_title"], group="combined",
+                note=(lambda recs, records: " ".join(n(recs, records) for n in notes)) if notes else None,
+                season=any(p.group == "month" for p in parts))
+
+
+LISTS += tuple(_combined(s, {lst.key: lst for lst in LISTS}) for s in datafiles.combined(datafiles.REAL_ROOT))
 
 
 def members(lst, records):

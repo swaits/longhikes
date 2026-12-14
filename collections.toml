@@ -53,3 +53,35 @@ home = 9
 [[list]]
 key = "canada"
 home = 10
+
+# Lists that join lists: each trail is on every list in `all` and, where `any` is given, on at
+# least one of those. The keys are those of web/olt/browse.py. No trail is named here.
+
+[[combined]]
+key = "canada-one-to-two-weeks"
+all = ["canada", "one-to-two-weeks"]
+title = "Canada: one to two weeks"
+blurb = "Trails in Canada, or crossing into it, for a trip of one to two weeks, as a source states it or as estimated from the length."
+page_title = "One-to-Two-Week Backpacking Trips in Canada: {n} Trails"
+
+[[combined]]
+key = "canada-a-week-or-less"
+all = ["canada", "a-week-or-less"]
+title = "Canada: a week or less"
+blurb = "Trails in Canada, or crossing into it, for a trip of a week or less, as a source states it or as estimated from the length."
+page_title = "Backpacking Trips of a Week or Less in Canada: {n} Trails"
+
+[[combined]]
+key = "loops-a-week-or-less"
+all = ["loops", "a-week-or-less"]
+title = "Loops of a week or less"
+blurb = "Loops for a trip of a week or less, as a source states it or as estimated from the length."
+page_title = "Backpacking Loops of a Week or Less: {n} Long Trails"
+
+[[combined]]
+key = "desert-in-winter"
+all = ["terrain-desert"]
+any = ["hike-in-december", "hike-in-january", "hike-in-february"]
+title = "Desert in winter"
+blurb = "Trails with desert among their main terrain, normally hiked in December, January or February. Estimated seasons are marked."
+page_title = "Winter Desert Hiking Trails: {n} Long Trails"

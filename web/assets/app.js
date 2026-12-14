@@ -2921,7 +2921,7 @@
       unpublished: 'Not published',
       elsewhere: 'Not here, see the official site'
     };
-    var ORG_CUT = /, who |, with | publishes |; (?=[a-z])| \((?=[a-z])| \((?=[^)]*geometry)/;
+
 
     function esc(v) {
       return String(v == null ? '' : v)
@@ -3111,11 +3111,6 @@
       } catch (e) { return ''; }
     }
 
-    function orgName(text) {
-      var s = String(text || '').split(ORG_CUT)[0].trim();
-      return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
-    }
-
     function soldGuidePage(rec, url) {
       var guides = Array.isArray(rec.guide) ? rec.guide : [];
       for (var i = 0; i < guides.length; i++) {
@@ -3139,8 +3134,7 @@
         return { url: h.official_url, label: 'Official site', isGuide: false };
       }
       if (validUrl(src.publisher_url)) {
-        var who = orgName(src.publisher);
-        return { url: src.publisher_url, label: who ? who + ' website' : "The trail's website", isGuide: false };
+        return { url: src.publisher_url, label: urlHost(src.publisher_url) + ' page', isGuide: false };
       }
       var isRoute = ((rec.derived && rec.derived.kind) || rec.kind) === 'route';
       if (isRoute) {
@@ -3184,15 +3178,8 @@
       if (status === 'elsewhere') {
         var off = officialLink(rec);
         if (!off) return 'Not here';
-        var guideLabels = {
-          "The publisher's page for this book": 1,
-          "The author's page for this guide": 1,
-          'Library record (out of print)': 1,
-          "Bookseller's page": 1,
-          "The guide's page": 1,
-          "The route's guide": 1
-        };
-        return guideLabels[off.label] ? 'Not here, see the guide' : GPX_STATUS.elsewhere;
+        if (off.isGuide) return 'Not here, see the guide';
+        return validUrl((rec.hike || {}).official_url) ? GPX_STATUS.elsewhere : 'Not here';
       }
       return GPX_STATUS[status] || '';
     }

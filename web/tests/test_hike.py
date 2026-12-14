@@ -352,7 +352,9 @@ class ListRowTest(unittest.TestCase):
         t = text(row)
         for word in DATASET_WORDS:
             self.assertNotRegex(t, rf"\b{word}", word)
-        self.assertIn("See the official site", t)
+        self.assertNotIn("See the official site", t)
+        rec["hike"] = {"official_url": "https://example.org/trail"}
+        self.assertIn("See the official site", text(home.entry(rec)))
         rec["hike"] = {"summary": "A fine walk. Long too.", "days": [4, 6]}
         t = text(home.entry(rec))
         self.assertIn("A fine walk.", t)

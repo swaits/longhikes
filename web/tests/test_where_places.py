@@ -14,7 +14,7 @@ ROOT = os.path.dirname(WEB)
 sys.path.insert(0, WEB)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from olt import places, records, site, trail  # noqa: E402
+from olt import home, places, records, site, trail  # noqa: E402
 from test_place_page import rec as fixture_rec  # noqa: E402
 
 S = site.Site("Long Hikes", "T", repo_url="https://github.com/o/r")
@@ -68,6 +68,7 @@ class WhereItGoesPlaces(unittest.TestCase):
         self.assertNotIn("Harkey", label)
         self.assertNotIn("website", label)
         self.assertNotIn("Official", label)
+        self.assertNotIn("official site", home.gpx_cell(big))
         body = trail.render(big, S, self.all, place_infos=self.infos)[2]
         self.assertNotIn("Harkey and Anna Claire Eddington website", body)
 

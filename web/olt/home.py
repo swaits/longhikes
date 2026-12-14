@@ -138,7 +138,10 @@ def gpx_cell(rec):
                    if common.line_differs(rec) else "")
         return (f'<span class="line__status">{swatch}{esc(facets.GPX_SHORT[status])}</span>'
                 f'<span class="line__detail">GPX and GeoJSON</span>{partial}')
-    return f'<span class="line__status">{common.SWATCH_NONE}{esc(facets.GPX_SHORT[status])}</span>'
+    label = facets.GPX_SHORT[status]
+    if status == "elsewhere" and not hike.official_url(rec):
+        label = facets.gpx_status_text(rec)
+    return f'<span class="line__status">{common.SWATCH_NONE}{esc(label)}</span>'
 
 
 # The first rows of a list are on the first screen: their logos are not lazy-loaded.

@@ -26,8 +26,8 @@ Types, and why (checked against schema.org and Google Search Central, 2026-11):
                  search box.
     /data/       Dataset (a Google feature), with its downloads.
 
-dateModified is the newest date the record shows for itself (modified()),
-never the build date, so a page's date moves only when its content does.
+dateModified is the newest date the record shows for itself (modified()) and
+lastReviewed the newest date it was checked (checked()), never the build date, so a page's date moves only when its content does.
 """
 import html
 import os
@@ -89,7 +89,7 @@ def modified(rec):
 def checked(rec):
     """The newest date the record itself was checked on: its verification, its [hike] facts or its
     source read. This is the date a trail page shows as "Last checked" and the page's
-    dateModified. A history entry is a change or a request, not a check, so it is left out."""
+    lastReviewed. A history entry is a change or a request, not a check, so it is left out."""
     found = [rec.get("verification", {}).get("date"), hike.table(rec).get("checked"),
              rec.get("source", {}).get("source_checked")]
     return max((str(d) for d in found if d and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d))), default="")
@@ -333,7 +333,7 @@ def _guides(rec):
             for g in rec.get("guide", [])]
 
 
-def place_node(rec, site):
+def place_node(rec, site, description=""):
     """The trail or route as a Place and TouristAttraction, from the record alone."""
     page = url_of(site, f"/trails/{rec['id']}/")
     names = [n for n in (rec.get("common_name"), rec.get("short_name")) if n and n != rec["name"]]
@@ -342,7 +342,7 @@ def place_node(rec, site):
         "@id": page + "#trail",
         "name": rec["name"],
         "alternateName": list(dict.fromkeys(names)),
-        "description": hike.summary(rec),
+        "description": description or hike.summary(rec),
         "url": page,
         "sameAs": _same_as(rec),
         "containedInPlace": _contained_in(rec),
@@ -353,20 +353,29 @@ def place_node(rec, site):
     return _clean(node)
 
 
-def page_node(kind, path, site, *, name, description="", date="", main=None, breadcrumb_id=""):
+def page_node(kind, path, site, *, name, description="", date="", main=None, breadcrumb_id="",
+              reviewed="", citation=()):
     node = {"@type": kind, "@id": url_of(site, path) + "#webpage", "url": url_of(site, path),
             "name": name, "description": description, "inLanguage": "en", "dateModified": date,
+            "lastReviewed": reviewed, "citation": list(citation),
             "isPartOf": website_ref(site) if path != "/" else None,
             "breadcrumb": {"@id": breadcrumb_id} if breadcrumb_id else None,
             "mainEntity": main}
     return _clean(node)
 
 
+def _citations(rec):
+    """The pages the hiking facts were read on, one CreativeWork each, however often a record names one."""
+    found = {s["url"]: s.get("publisher", "") for s in hike.sources(rec) if s.get("url")}
+    return [{"@type": "CreativeWork", "name": name, "url": url} for url, name in found.items()]
+
+
 def trail_jsonld(rec, site, *, title, description):
     """The nodes for one trail page: its ItemPage and its Place. layout.layout adds the breadcrumb."""
     path = f"/trails/{rec['id']}/"
-    place = place_node(rec, site)
-    return [page_node("ItemPage", path, site, name=title, description=description, date=checked(rec),
+    place = place_node(rec, site, description)
+    return [page_node("ItemPage", path, site, name=title, description=description, date=modified(rec),
+                      reviewed=checked(rec), citation=_citations(rec),
                       main={"@id": place["@id"]}, breadcrumb_id=breadcrumb_id(site, path)), place]
 
 

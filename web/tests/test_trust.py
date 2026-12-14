@@ -112,7 +112,7 @@ class LastChecked(unittest.TestCase):
                       rec["source"].get("source_checked")]
             self.assertEqual(shown.group(1), max(str(c) for c in checks if c))
             page = seo.trail_jsonld(rec, SITE, title="t", description="d")[0]
-            self.assertEqual(page["dateModified"], shown.group(1))
+            self.assertEqual(page["lastReviewed"], shown.group(1))
 
     def test_a_history_entry_is_not_a_check(self):
         rec = load("appalachian")

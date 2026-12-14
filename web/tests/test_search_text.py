@@ -108,49 +108,22 @@ class TrailTitleTest(unittest.TestCase):
 
 
 class TrailDescriptionTest(unittest.TestCase):
-    def test_it_leads_with_the_facts_of_the_record(self):
+    def test_it_leads_with_the_name_and_facts_of_the_record(self):
         text = trail.description(at())
-        self.assertTrue(text.startswith("A trail of 2,198 miles (3,537 km) across 14 states, usually 5 to 7 months."), text)
-        self.assertIn("A long walk along the crest of the Example Range", text)
+        self.assertIn(": a trail of 2,198 miles (3,537 km) across 14 states, usually 5 to 7 months.", text)
 
-    def test_at_most_155_characters_in_whole_sentences(self):
+    def test_at_most_155_characters_with_no_ellipsis(self):
         rec = at()
-        rec["hike"]["summary"] = "The walk goes " + "on and on and on " * 20 + "to the end."
-        text = trail.description(rec)
-        self.assertLessEqual(len(text), common.DESCRIPTION_LIMIT)
-        self.assertEqual(text, "A trail of 2,198 miles (3,537 km) across 14 states, usually 5 to 7 months.")
-        self.assertNotIn("\u2026", text)
-
-    def test_a_first_sentence_too_long_is_cut_at_a_word_with_no_ellipsis(self):
-        rec = at()
-        rec["common_name"] = rec["name"] = "N" * 58
-        rec["regions"] = ["GA", "NC", "TN", "VA", "WV", "MD", "PA", "NJ", "NY", "CT", "MA", "VT", "NH", "ME"]
+        rec["common_name"] = rec["name"] = "N" * 200
         text = trail.description(rec)
         self.assertLessEqual(len(text), common.DESCRIPTION_LIMIT)
         self.assertTrue(text.endswith("."))
         self.assertNotIn("\u2026", text)
 
-    def test_the_summary_sentence_follows_when_it_fits(self):
-        rec = at()
-        rec["hike"]["summary"] = "A short walk."
-        self.assertEqual(trail.description(rec),
-                         "A trail of 2,198 miles (3,537 km) across 14 states, usually 5 to 7 months. A short walk.")
-
-    def test_no_stock_sentence(self):
-        for rec in (at(), fake(1), fake(2, hike={})):
-            text = trail.description(rec)
-            self.assertNotIn("GPX", text)
-
-    def test_a_record_with_no_summary_uses_its_designation(self):
-        rec = fake(1, km=160)
-        rec["derived"]["length_mi"] = 99
-        rec["regions"] = ["IN"]
-        self.assertEqual(trail.description(rec), "A trail of 99 miles (160 km) in Arizona. A & B Association.".replace("Arizona", "Indiana"))
-
     def test_a_route_is_a_route_and_stated_time_only(self):
         rec = fake(1, km=300, hike={"summary": "Steve Roper's route.", "checked": "2026-11-13"})
         rec["derived"]["kind"], rec["kind"] = "route", "route"
-        self.assertTrue(trail.description(rec).startswith("A route of "), trail.description(rec))
+        self.assertIn(": a route of ", trail.description(rec))
         self.assertNotIn("usually", trail.description(rec))
 
 

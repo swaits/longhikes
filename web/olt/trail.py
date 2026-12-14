@@ -1822,34 +1822,36 @@ def places_short(rec):
 
 
 def description(rec):
-    """The meta description, from the record's own fields and at most DESCRIPTION_LIMIT
-    characters: what it is, how long, where, the usual time where a source states one,
-    then the first sentence of the summary (or the designation where there is none).
-    Always whole sentences, whatever fits of those."""
+    """The meta and JSON-LD description, at most DESCRIPTION_LIMIT characters: the name, what it is,
+    how long, where and the usual time, then the season (labelled when no page states it) and the
+    terrain, each a whole sentence and only where it fits."""
+    name = common.plain_name(rec)
     mi = words.fmt_int(rec["derived"]["length_mi"])
-    km = words.fmt_km(rec["length_km"])
-    built = ""
-    if rec.get("built_km"):
-        built = f", {words.fmt_int(words.km_to_mi(rec['built_km']))} miles built,"
-    lead = f"A {kind_word(rec)} of {mi} miles ({km} km){built} {places_short(rec)}"
+    built = f", {words.fmt_int(words.km_to_mi(rec['built_km']))} miles built," if rec.get("built_km") else ""
+    start = f"{name}: a {kind_word(rec)} of {mi} miles"
+    full = f"{start} ({words.fmt_km(rec['length_km'])} km){built} {places_short(rec)}"
     days = hike.days(rec)
-    tail = hike.one_line(rec)
-    if not tail and rec.get("designation"):
-        tail = rec["designation"].strip()
-        tail = tail[:1].upper() + tail[1:]
-        if not tail.endswith("."):
-            tail += "."
-    # Whole sentences, the richest that fits first: the facts with the usual time and the summary's
-    # first sentence, then without the time, then the facts alone; only a first sentence that is
-    # itself too long is cut, at a word and with no ellipsis (common.cut_clean).
-    sentences = [lead + (f", usually {days}" if days else "") + "."]
-    if days:
-        sentences.append(lead + ".")
-    options = [f"{o} {tail}" for o in sentences] if tail else []
-    options += sentences
-    options = [re.sub(r"\s+", " ", o.replace("`", "")) for o in options]
-    return next((o for o in options if len(o) <= common.DESCRIPTION_LIMIT),
-                common.cut_clean(options[-1], common.DESCRIPTION_LIMIT))
+    leads = ([f"{full}, usually {days}."] if days else []) + [f"{full}.", f"{start}{built} {places_short(rec)}.",
+                                                            f"{start}{built}. It is {places_short(rec)}."]
+    # the share text (a shorter cut of this one) must stay a true prefix of it
+    text = next((o for o in leads
+                 if len(o) <= common.DESCRIPTION_LIMIT and o.startswith(common.share_description(o))),
+                common.cut_clean(leads[-1], common.DESCRIPTION_LIMIT))
+    extras = []
+    season = facets.season_phrase(rec).rstrip(".")
+    if season:
+        kind = facets.season_kind(rec)
+        if kind in ("estimated", "judged"):
+            season = re.sub(r"^about ", "", season, flags=re.I)
+            season = season[:1].upper() + season[1:]
+        label = {"estimated": "Estimated season", "judged": "Season judged from differing sources"}.get(kind, "Season")
+        extras.append(f"{label}: {season}.")
+    if hike.terrain(rec):
+        extras.append(f"Terrain: {', '.join(words.TERRAIN[t].lower() for t in hike.terrain(rec))}.")
+    for extra in extras:
+        if len(text) + 1 + len(extra) <= common.DESCRIPTION_LIMIT:
+            text += " " + extra
+    return re.sub(r"\s+", " ", text.replace("`", ""))
 
 
 # Ways onward ------------------------------------------------------------------

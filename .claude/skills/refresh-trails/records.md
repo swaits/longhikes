@@ -15,7 +15,7 @@ Open two or three records that match what you are writing, and copy their field 
 - A track that differs from the published length by more than 15% needs `source.length_gap_note` that explains the difference with facts: which parts are missing or extra. Summing the length by way name usually shows where it sits.
 - `short_name` only with prior art: the holder's or author's own use, or established use among hikers, with the page named in `short_name_url`. Never invent one.
 - `start_lonlat` and `end_lonlat` for a trail with no track only from a source that gives or pins the place (a government place-name record, the land manager's trailhead page, the author's page), to three decimals. If you cannot source a point, leave it out.
-- Allowed uses (hiking, bicycles, horses, dogs), permits, fees and seasons are facts hikers rely on. Where a page lists uses, the record must not leave one out.
+- Allowed uses (hiking, bicycles, horses, dogs), permits, fees and seasons are facts hikers rely on. Where a page lists uses, the record must not leave one out. Record stated duration in `hike.days`, seasonal restrictions in `hike.season` and `hike.months`, and lasting water, resupply and access logistics in `hike.caution`, each with its page in `[[hike.source]]`. Leave out what no page states, never guess a value, and state each park's or agency's permit rule separately rather than generalising one rule to the whole route.
 - Words, as in `rules.md`: "track", never "line"; "author"; miles first; short plain sentences; no dashes as punctuation.
 
 ## History

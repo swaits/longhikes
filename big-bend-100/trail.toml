@@ -73,8 +73,9 @@ end = "Chisos Basin, Big Bend National Park, Texas"
 shape = "point-to-point"
 terrain = ["desert", "canyon"]
 travel = "some-cross-country"
+permit = "Big Bend Ranch State Park requires a permit to stay at any of its campsites, obtained in person at the Barton Warnock or Fort Leaton park entrance, and Big Bend National Park requires a backcountry permit for all backcountry camping, available at the Panther Junction Visitor Center 24 hours in advance, with some sites reservable online through Recreation.gov."
 caution = "Harkey warns that the route has exceptional navigational challenges in rarely traveled parts of the parks, and that a hiker should never rely on desert water sources without a backup plan."
-checked = "2026-11-16"
+checked = "2026-12-14"
 season = "November to February"
 months = [11, 12, 1, 2]
 season_basis = "source"
@@ -93,6 +94,16 @@ facts = ["summary"]
 url = "https://www.gossamergear.com/blogs/our-blog/big-bend-100"
 publisher = "Gossamer Gear"
 facts = ["season", "months"]
+
+[[hike.source]]
+url = "https://tpwd.texas.gov/state-parks/big-bend-ranch/fees-facilities/campsites/backcountry-zone"
+publisher = "Texas Parks & Wildlife Department (Big Bend Ranch State Park)"
+facts = ["permit"]
+
+[[hike.source]]
+url = "https://www.nps.gov/bibe/planyourvisit/bc_usepermits.htm"
+publisher = "National Park Service (Big Bend National Park)"
+facts = ["permit"]
 
 [[link]]
 title = "The Big Bend 100: The Newest Long-Distance Trail in Texas"
@@ -142,5 +153,14 @@ change = "The trail was placed in Big Bend National Park from published pages, a
 fields = ["place"]
 basis = "The trail's own description says: \"The Big Bend 100 is a 100-mile route across two west Texas parks, Big Bend Ranch State Park and Big Bend National Park.\""
 basis_url = "https://tpwmagazine.com/adventure-recreation/the-big-bend-100-a-hike-across-two-west-texas-parks/"
+asked_by = "the dataset's own check"
+outcome = "applied"
+
+[[history]]
+date = "2026-12-14"
+change = "The permit sentence now records the camping permit rules for both parks: Big Bend Ranch State Park and Big Bend National Park."
+fields = ["hike.permit"]
+basis = "Texas Parks & Wildlife Department says of Big Bend Ranch State Park's backcountry zone campsites: \"You will need a permit to stay at any of our campsites.\" The National Park Service says: \"A backcountry permit is required for ALL backcountry camping in Big Bend National Park.\""
+basis_url = "https://www.nps.gov/bibe/planyourvisit/bc_usepermits.htm"
 asked_by = "the dataset's own check"
 outcome = "applied"

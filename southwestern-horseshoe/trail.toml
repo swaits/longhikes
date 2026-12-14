@@ -62,7 +62,7 @@ url = "https://thehikinglife.com/2019/03/southwestern-horseshoe/"
 format = "web page with route notes and links to maps"
 
 [hike]
-summary = "The Southwestern Horseshoe is a route of about 1,782 miles that joins the Hayduke Trail, the Arizona Trail and the Grand Enchantment Trail in a horseshoe through Utah, Arizona and New Mexico. It runs from Arches National Park to Albuquerque. The author calls it definitely a spring or fall trip."
+summary = "The Southwestern Horseshoe is a route that joins the Hayduke Trail, the Arizona Trail and the Grand Enchantment Trail in a horseshoe through Utah, Arizona and New Mexico. It runs from Arches National Park to Albuquerque. The author calls it definitely a spring or fall trip."
 official_url = "https://thehikinglife.com/2019/03/southwestern-horseshoe/"
 start = "Tower Arch, Arches National Park, Utah"
 start_lonlat = [-109.687, 38.79]
@@ -75,7 +75,7 @@ months = [3, 4, 5, 9, 10, 11]
 terrain = ["desert", "canyon"]
 travel = "some-cross-country"
 caution = "The Hayduke Trail part is mostly cross-country, with Class 3 and occasional Class 4 scrambling and long water carries."
-checked = "2026-11-14"
+checked = "2026-12-14"
 season_basis = "primary"
 
 [[hike.source]]

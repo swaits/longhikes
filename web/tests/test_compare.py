@@ -292,6 +292,8 @@ const payload = JSON.parse(require('fs').readFileSync(0, 'utf8'));
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
+  // The fixture is local. Analytics and map servers must not hold up page load.
+  await send('Network.setBlockedURLs', { urls: ['https://*'] });
   const cspViolations = [];
   await send('Page.addScriptToEvaluateOnNewDocument', {
     source: "window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ':' + e.blockedURI));"

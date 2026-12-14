@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 - Trail descriptions, places and sources
+
+- Trail search descriptions now include time, season and terrain where they fit. Estimates are marked. Each page cites its hiking sources in structured data and distinguishes the last check from the last change.
+- Trail pages name parks, ranges and wilderness areas even when they have no page of their own. Links to other sources show the host when no official site is on file.
+
 ## 2026-12-14 - Lists that join two conditions
 
 - Four new lists: trails in Canada of one to two weeks, trails in Canada of a week or less, loops of a week or less, and desert trails normally hiked in winter. Each is picked out by rule, and estimated times and seasons stay marked.

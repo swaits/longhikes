@@ -198,7 +198,7 @@ class JsonLdTest(unittest.TestCase):
             self.assertEqual(place["url"], f"{BASE}/trails/{rec['id']}/")
             page = next(n for n in nodes if n["@type"] == "ItemPage")
             self.assertEqual(page["mainEntity"]["@id"], place["@id"])
-            self.assertEqual(page["dateModified"], seo.checked(rec))
+            self.assertEqual((page["dateModified"], page["lastReviewed"]), (seo.modified(rec), seo.checked(rec)))
             self.assertRegex(page["dateModified"], r"^\d{4}-\d{2}-\d{2}$")
             count += 1
         self.assertEqual(count, len(self.records))

@@ -4,12 +4,13 @@ The main sections say what the record says, in plain words. Every field of
 the record, with its exact value, is in the table at the end of the page
 (raw_record); the main flow carries no coded values.
 """
+import functools
 import math
 import os
 import re
 import urllib.parse
 
-from . import art, browse, common, elevation, facets, hike, places, regions, related, seo, sketch, words
+from . import art, browse, common, datafiles, elevation, facets, hike, places, regions, related, seo, sketch, words
 from .layout import OUTDOOR_STYLE
 from .markup import Markup, esc
 
@@ -90,6 +91,29 @@ def place_links(rec, infos):
     if not mine:
         return Markup("")
     return Markup(", ".join(f'<a href="{esc(i["path"])}">{esc(i["name"])}</a>' for i in mine))
+
+
+@functools.lru_cache(maxsize=None)
+def _registry():
+    """(kind, slug) -> its places.toml entry, read once."""
+    return {(e.get("kind"), e.get("slug")): e for e in datafiles.places(None)}
+
+
+def place_names(rec, infos):
+    """Every park, range and wilderness area the record names, each once, by kind then name:
+    linked to its page when it has one (olt/places.py collect), else plain text. "" when none."""
+    pages = {(i["kind"], i["slug"]): i for i in (infos.values() if isinstance(infos, dict) else infos or ())}
+    keys = [(p.get("kind"), p.get("slug")) for p in rec.get("place") or [] if isinstance(p, dict)]
+    keys += [(i["kind"], i["slug"]) for i in places.of_record(rec, infos)]
+    named = []
+    for key in dict.fromkeys(keys):
+        if key in pages or key in _registry():
+            name = pages[key]["name"] if key in pages else _registry()[key].get("name", key[1])
+            named.append((places.KIND_ORDER.get(key[0], 99), name.lower(), key, name))
+    parts = []
+    for _, _, key, name in sorted(named):
+        parts.append(f'<a href="{esc(pages[key]["path"])}">{esc(name)}</a>' if key in pages else esc(name))
+    return Markup(", ".join(parts))
 
 
 def places_nav(rec, infos):
@@ -220,19 +244,19 @@ GUIDE_LABELS = set(LINK_IS_TEXT.values()) | {"The guide's page", "The route's gu
 
 def see_kind(rec):
     """What a page with no GPX here sends the reader to: "guide" when its link is a guide's,
-    "" when it has no link at all, else "official"."""
+    "official" when it is the trail's official site, else "" (no link, or a source page that is
+    not an official site, which is named as what it is and sends no "see" line)."""
     link = official_link(rec)
     if not link:
         return ""
-    return "guide" if link[1] in GUIDE_LABELS else "official"
+    if link[1] in GUIDE_LABELS:
+        return "guide"
+    return "official" if hike.official_url(rec) else ""
 
 
 def _see_clause(rec):
     """", so see the official site", or ", so see the guide" when the page on offer is a guide's."""
-    link = official_link(rec)
-    if not link:
-        return ""
-    return ", so see the guide" if link[1] in GUIDE_LABELS else ", so see the official site"
+    return {"guide": ", so see the guide", "official": ", so see the official site"}.get(see_kind(rec), "")
 
 
 def official_link(rec):
@@ -247,8 +271,9 @@ def official_link(rec):
         return url, "Official site"
     src = rec.get("source", {})
     if src.get("publisher_url"):
-        who = org_name(src.get("publisher", ""))
-        return src["publisher_url"], (f"{who} website" if who else "The trail's website")
+        # A page that is not the official site is named for its host, never as a website of the
+        # publisher or author named in the record: a magazine article is not the author's site.
+        return src["publisher_url"], f"{host(src['publisher_url'])} page"
     if common.is_route(rec):
         for g in rec.get("guide", []):
             if g.get("url"):
@@ -730,7 +755,7 @@ def geography_section(rec, place_infos=()):
             rows.append(fact("End", text[1]))
         else:
             rows.append(fact(label, text))
-    links = place_links(rec, place_infos)
+    links = place_names(rec, place_infos)
     if links:
         rows.append(fact("Parks, ranges and wilderness areas", links))
     if h.get("high_point") or h.get("high_point_m"):
@@ -1235,7 +1260,10 @@ def links_block(rec):
 
     kind = "route" if common.is_route(rec) else "trail"
     if src.get("publisher_url"):
-        add(src["publisher_url"], publisher or host(src["publisher_url"]), f"The publisher's page for the {kind}")
+        if hike.official_url(rec):
+            add(src["publisher_url"], publisher or host(src["publisher_url"]), f"The publisher's page for the {kind}")
+        else:  # a fallback page is titled by its host, not by the author or publisher named in the record
+            add(src["publisher_url"], host(src["publisher_url"]), "Source for this record")
     if osm.get("relation"):
         add(f"https://www.openstreetmap.org/relation/{osm['relation']}",
             f"OpenStreetMap relation {osm['relation']}", f"The {kind} as mapped in OpenStreetMap")
@@ -1822,34 +1850,39 @@ def places_short(rec):
 
 
 def description(rec):
-    """The meta description, from the record's own fields and at most DESCRIPTION_LIMIT
-    characters: what it is, how long, where, the usual time where a source states one,
-    then the first sentence of the summary (or the designation where there is none).
-    Always whole sentences, whatever fits of those."""
+    """The meta and JSON-LD description, at most DESCRIPTION_LIMIT characters: the name, what it is,
+    how long, where and the usual time, then the season (labelled when no page states it) and the
+    terrain, each a whole sentence and only where it fits."""
+    name = common.plain_name(rec)
     mi = words.fmt_int(rec["derived"]["length_mi"])
-    km = words.fmt_km(rec["length_km"])
-    built = ""
-    if rec.get("built_km"):
-        built = f", {words.fmt_int(words.km_to_mi(rec['built_km']))} miles built,"
-    lead = f"A {kind_word(rec)} of {mi} miles ({km} km){built} {places_short(rec)}"
+    built = f", {words.fmt_int(words.km_to_mi(rec['built_km']))} miles built," if rec.get("built_km") else ""
+    start = f"{name}: a {kind_word(rec)} of {mi} miles"
+    full = f"{start} ({words.fmt_km(rec['length_km'])} km){built} {places_short(rec)}"
     days = hike.days(rec)
-    tail = hike.one_line(rec)
-    if not tail and rec.get("designation"):
-        tail = rec["designation"].strip()
-        tail = tail[:1].upper() + tail[1:]
-        if not tail.endswith("."):
-            tail += "."
-    # Whole sentences, the richest that fits first: the facts with the usual time and the summary's
-    # first sentence, then without the time, then the facts alone; only a first sentence that is
-    # itself too long is cut, at a word and with no ellipsis (common.cut_clean).
-    sentences = [lead + (f", usually {days}" if days else "") + "."]
-    if days:
-        sentences.append(lead + ".")
-    options = [f"{o} {tail}" for o in sentences] if tail else []
-    options += sentences
-    options = [re.sub(r"\s+", " ", o.replace("`", "")) for o in options]
-    return next((o for o in options if len(o) <= common.DESCRIPTION_LIMIT),
-                common.cut_clean(options[-1], common.DESCRIPTION_LIMIT))
+    leads = ([f"{full}, usually {days}."] if days else []) + [f"{full}.", f"{start}{built} {places_short(rec)}.",
+                                                            f"{start}{built.rstrip(',')}. It is {places_short(rec)}."]
+    # the share text (a shorter cut of this one) must stay a true prefix of it
+    text = next((o for o in leads
+                 if len(o) <= common.DESCRIPTION_LIMIT and o.startswith(common.share_description(o))),
+                common.cut_clean(leads[-1], common.DESCRIPTION_LIMIT))
+    extras = []
+    if not days:
+        duration = facets.time_text(rec).removeprefix("About ")
+        extras.append(f"Estimated time: {duration}.")
+    season = facets.season_phrase(rec).rstrip(".")
+    if season:
+        kind = facets.season_kind(rec)
+        if kind in ("estimated", "judged"):
+            season = re.sub(r"^about ", "", season, flags=re.I)
+            season = season[:1].upper() + season[1:]
+        label = {"estimated": "Estimated season", "judged": "Season judged from differing sources"}.get(kind, "Season")
+        extras.append(f"{label}: {season}.")
+    if hike.terrain(rec):
+        extras.append(f"Terrain: {', '.join(words.TERRAIN[t].lower() for t in hike.terrain(rec))}.")
+    for extra in extras:
+        if len(text) + 1 + len(extra) <= common.DESCRIPTION_LIMIT:
+            text += " " + extra
+    return re.sub(r"\s+", " ", text.replace("`", ""))
 
 
 # Ways onward ------------------------------------------------------------------

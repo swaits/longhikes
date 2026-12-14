@@ -36,7 +36,7 @@ def built_in_list_keys():
     sys.path.insert(0, web)
     try:
         from olt import browse
-        return {lst.key for lst in browse.LISTS}
+        return {lst.key for lst in browse.LISTS if lst.group != "combined"}
     except Exception:  # noqa: BLE001 - without the generator the keys are not checked
         return None
     finally:
@@ -285,13 +285,23 @@ def check_author_about(a, name, who, errors):
 
 def check_combined_entries(entries, list_keys, errors, where="collections.toml"):
     """The [[combined]] entries: a new list's key and words, and the keys of the lists it joins."""
+    seen = set(list_keys or ())
     for i, e in enumerate(entries or [], 1):
         who = f"{where}: [[combined]] {e.get('key') or 'entry ' + str(i)}"
         check_unknown(e, {"key", "title", "blurb", "page_title", "all", "any"}, who, errors)
         for field in ("key", "title", "blurb", "page_title"):
             _text(e, field, who, errors)
-        parts = e.get("all", []) + e.get("any", [])
-        if not e.get("all") or len(parts) < 2:
+        name = e.get("key")
+        if not isinstance(name, str) or not ID_RE.fullmatch(name) or name in seen:
+            errors.append(f"{who} needs a unique list key in lowercase with hyphens")
+        else:
+            seen.add(name)
+        groups = [e.get(k, []) for k in ("all", "any")]
+        if not all(isinstance(g, list) and all(isinstance(k, str) for k in g) for g in groups):
+            errors.append(f"{who} all and any must be arrays of list keys")
+            continue
+        parts = groups[0] + groups[1]
+        if not groups[0] or len(set(parts)) < 2 or len(set(parts)) != len(parts):
             errors.append(f"{who} must join two or more lists, at least one of them in all")
         for key in parts:
             if list_keys is not None and key not in list_keys:

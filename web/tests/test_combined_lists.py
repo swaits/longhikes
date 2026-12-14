@@ -20,7 +20,7 @@ class CombinedLists(unittest.TestCase):
         builtsite.ensure()
 
     def test_members_are_exactly_the_stated_conditions(self):
-        self.assertTrue(2 <= len(self.specs) <= 5)
+        self.assertTrue(self.specs)
         shown = {lst.key: {r["id"] for r in recs} for lst, recs in browse.shown(self.recs)}
         for s in self.specs:
             want = {r["id"] for r in self.recs

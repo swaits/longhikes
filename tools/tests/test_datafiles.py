@@ -26,6 +26,18 @@ def run(fn, *args, **kw):
     return errors
 
 
+class CombinedTest(unittest.TestCase):
+    def test_validate_keys_and_predicates(self):
+        spec = dict(key="short-loops", title="Short loops", blurb="Short loops.",
+                    page_title="Short loops", all=["short", "loops"])
+        keys = {"short", "loops"}
+        self.assertFalse(run(C.check_combined_entries, [spec], keys))
+        for bad in [dict(key="../bad"), dict(key="loops"), dict(all="short"),
+                    dict(all=["short", "short"]), dict(any=[1])]:
+            self.assertTrue(run(C.check_combined_entries, [dict(spec, **bad)], keys), bad)
+        self.assertTrue(run(C.check_combined_entries, [spec, spec], keys))
+
+
 class GlossaryTest(unittest.TestCase):
     def test_a_good_entry_passes(self):
         self.assertEqual(run(C.check_glossary_entries, [TERM]), [])
